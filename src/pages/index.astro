@@ -34,7 +34,7 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
       </p>
       <div class="hero__cta">
         <a class="btn" href="#contact">Start a project</a>
-        <a class="btn btn--ghost" href="#work">See our work</a>
+        <a class="btn btn--ghost" href="#work">See our projects</a>
       </div>
     </div>
   </section>
@@ -60,27 +60,8 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
     </div>
   </section>
 
-  <!-- Work -->
-  <section class="section" id="work">
-    <div class="container">
-      <div class="section__head">
-        <p class="eyebrow">Our work</p>
-        <h2>Recent projects</h2>
-      </div>
-      <div class="grid grid--3">
-        {PROJECTS.map((p) => (
-          <a class="card card--link" href={p.href}>
-            <span class="tag">{p.tag}</span>
-            <h3>{p.title}</h3>
-            <p>{p.text}</p>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
   <!-- Process -->
-  <section class="section section--subtle" id="process">
+  <section class="section" id="process">
     <div class="container">
       <div class="section__head">
         <p class="eyebrow">How we work</p>
@@ -95,6 +76,25 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
           </li>
         ))}
       </ol>
+    </div>
+  </section>
+
+  <!-- Work -->
+  <section class="section section--subtle" id="work">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow">Our projects</p>
+        <h2>Ideas we've made doable</h2>
+      </div>
+      <div class="grid grid--3">
+        {PROJECTS.map((p) => (
+          <a class="card card--link" href={p.href}>
+            <span class="tag">{p.tag}</span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 
