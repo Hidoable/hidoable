@@ -9,7 +9,24 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
   <section class="section hero">
     <div class="container">
       <p class="eyebrow">Freelance frontend engineer</p>
-      <h1>Got an idea? Let's make it <span class="hl">doable.</span></h1>
+      <h1>
+        {/* Screen readers get the sentence in one piece; the animated word spans are hidden from them. */}
+        <span class="sr-only">Got an idea? Let's make it doable.</span>
+        <span class="hero__words" aria-hidden="true">
+          <span class="w" style="--i: 0">Got</span>
+          <span class="w" style="--i: 1">an</span>
+          <span class="w" style="--i: 2">idea?</span>
+          <span class="w" style="--i: 3">Let's</span>
+          <span class="w" style="--i: 4">make</span>
+          <span class="w" style="--i: 5">it</span>
+          <span class="nowrap"><span class="w hl" style="--i: 6">doable.</span><svg
+              class="hero__tick"
+              viewBox="0 0 24 24"
+              focusable="false"
+              ><path d="M4 12.5l5 5L20 6"></path></svg
+            ></span>
+        </span>
+      </h1>
       <p class="hero__lead">
         Doable builds fast websites and simple mobile apps for small businesses and
         founders — from a first landing page to a store-ready app.
@@ -101,6 +118,102 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
   }
   .hero h1 {
     max-width: 18ch;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .w {
+    display: inline-block;
+  }
+  .hero__tick {
+    display: inline-block;
+    width: 0.72em;
+    height: 0.72em;
+    margin-left: 0.12em;
+    vertical-align: -0.02em;
+    overflow: visible;
+  }
+  .hero__tick path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- Landing animation ----------
+     Words rise in, the highlighter draws left to right under "doable.",
+     then the tick draws itself and the lead and buttons fade in (~2s total).
+     Only opacity/transform/background-size animate, so there is no layout
+     shift. Without motion preference (or without CSS animation support)
+     everything simply shows in its final state. */
+  @media (prefers-reduced-motion: no-preference) {
+    .w {
+      opacity: 0;
+      transform: translateY(0.4em);
+      animation: hero-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      animation-delay: calc(var(--i) * 70ms);
+    }
+    .hero .hl {
+      background-size: 0% 38%;
+      animation:
+        hero-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
+        hero-swipe 0.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+      animation-delay: calc(var(--i) * 70ms), 0.76s;
+    }
+    .hero__tick {
+      opacity: 0;
+      transform: scale(0.6);
+      animation: hero-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 1.15s forwards;
+    }
+    .hero__tick path {
+      stroke-dasharray: 30;
+      stroke-dashoffset: 30;
+      animation: hero-draw 0.4s cubic-bezier(0.6, 0, 0.2, 1) 1.2s forwards;
+    }
+    .hero__lead,
+    .hero__cta {
+      opacity: 0;
+      animation: hero-fade 0.5s ease forwards;
+    }
+    .hero__lead {
+      animation-delay: 1.35s;
+    }
+    .hero__cta {
+      animation-delay: 1.5s;
+    }
+  }
+  @keyframes hero-rise {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-swipe {
+    to {
+      background-size: 100% 38%;
+    }
+  }
+  @keyframes hero-pop {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   .hero__lead {
     margin-top: 1.5rem;
