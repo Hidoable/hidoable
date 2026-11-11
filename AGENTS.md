@@ -20,8 +20,10 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 
 ## Branching
 
-- Start from an up-to-date `main`:
+- **Always run `git status` first.** If there are uncommitted changes, deal with them (commit them on their own branch, or ask) before switching.
+- **Branch only from an up-to-date `main`,** never from another feature branch. `main` is kept current, so there's no need to stack branches:
   ```bash
+  git status
   git switch main && git pull --ff-only && git switch -c <type>/<short-name>
   ```
 - Branch names: `<type>/<short-kebab-description>`, using the same types as commits, e.g. `feat/contact-form-web3forms`, `design/warm-palette`, `fix/theme-flash`, `chore/agents-md`, `docs/readme-deploy`.
