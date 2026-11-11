@@ -55,12 +55,18 @@ git switch main && git pull --ff-only && git switch -c <type>/<short-name>
 
 ## Before opening a pull request
 
-Run these and make sure they pass with no new warnings:
+Run these and make sure they pass with no new warnings. CI (`.github/workflows/ci.yml`) runs the same lint, type-check and test steps on every PR:
 
 ```bash
 npm ci
-npm run build
+npm run lint     # ESLint (JS/TS + Astro + accessibility rules)
+npm run check    # astro check (TypeScript and .astro diagnostics)
+npm test         # Playwright: builds, previews and tests the site
 ```
+
+- First time only: `npm run test:install` downloads the Chromium browser Playwright uses.
+- On Windows, `npm ci` fails with `EPERM` while a dev server is running (it can't delete files the server has open). Stop the dev server first, or run the clean install in a separate clone.
+- When you change behavior covered by the tests (hero animation, themes, layout, contact form), update `tests/site.spec.ts` in the same PR.
 
 For visual changes, check the page in a browser in **both light and dark themes** and at phone width. For color changes, confirm text contrast meets WCAG AA (4.5:1 for body text).
 
