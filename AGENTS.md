@@ -17,13 +17,26 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 4. **Never bypass checks:** no `--no-verify`, no skipping hooks, no disabling CI to get green.
 5. **Never commit secrets** (`.env`, API tokens, credentials). If one is committed by accident, stop and tell the owner; rotating the secret matters more than removing it from history.
 6. **Don't revert or overwrite changes you didn't make.** If the working tree has unexpected edits, ask before touching them.
+7. **Every new branch and every PR starts from the latest `main`.** Never branch from, or open a PR against, another feature branch unless the owner specifically asks for it.
 
 ## Branching
 
-- Start from an up-to-date `main`:
-  ```bash
-  git switch main && git pull --ff-only && git switch -c <type>/<short-name>
-  ```
+`main` is always kept up to date: PRs are merged into it often. So every piece of work starts from a freshly pulled `main`, never from another branch.
+
+**Before creating any branch, every time:**
+
+1. `git status`: check for uncommitted changes. If there are any, deal with them first (commit them on their own branch, or ask the owner).
+2. `git switch main`
+3. `git pull --ff-only`: get the latest changes, including PRs that were merged since you last pulled.
+4. `git switch -c <type>/<short-name>`
+
+```bash
+git status
+git switch main && git pull --ff-only && git switch -c <type>/<short-name>
+```
+
+- **No stacked branches.** Don't create a branch from another feature branch, even if your work builds on it. Wait for that PR to be merged, pull `main`, then branch. The only exception is when the owner explicitly asks for it.
+- **After a PR is merged,** switch to `main` and pull before doing anything else, so the next branch includes it.
 - Branch names: `<type>/<short-kebab-description>`, using the same types as commits, e.g. `feat/contact-form-web3forms`, `design/warm-palette`, `fix/theme-flash`, `chore/agents-md`, `docs/readme-deploy`.
 - One topic per branch. Unrelated work gets its own branch, even if small.
 - Delete branches after they are merged.
@@ -52,7 +65,8 @@ For visual changes, check the page in a browser in **both light and dark themes*
 
 ## Pull requests
 
-- Rebase onto (or merge) the latest `main` before requesting review; resolve conflicts on the branch, never on `main`.
+- **The base branch is always `main`** (`gh pr create --base main`), unless the owner specifically asks for something else. Never target another feature branch.
+- If `main` has moved on since you branched, pull it and rebase onto (or merge) the latest `main` before requesting review. Resolve conflicts on your branch, never on `main`.
 - Title: same style as a commit subject.
 - Description:
   - What changed and why (1–3 sentences).
@@ -62,6 +76,7 @@ For visual changes, check the page in a browser in **both light and dark themes*
   - Anything left for a follow-up.
 - Keep PRs reviewable: one concern per PR; split large changes.
 - Prefer **squash merge** so `main` gets one clean commit per PR. Merging is the owner's call.
+- Once merged: `git switch main && git pull --ff-only`, then delete the local branch (`git branch -d <branch>`).
 
 ## Issues
 
