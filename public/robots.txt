@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://hidoable.com/sitemap-index.xml

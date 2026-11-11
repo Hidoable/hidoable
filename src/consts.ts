@@ -4,7 +4,7 @@ export const SITE = {
   name: 'Doable',
   title: 'Doable — Websites & Mobile Apps',
   description:
-    'Doable is a freelance studio building fast websites and simple mobile apps. Got an idea? Let’s make it doable.',
+    'Indie software studio building websites and mobile apps quickly, without the agency price tag or endless meetings. Got an idea? Let’s make it doable.',
   email: 'hello@hidoable.com',
   // Get a free key at https://web3forms.com and paste it here (it is safe to expose).
   web3formsKey: 'YOUR_WEB3FORMS_ACCESS_KEY',
