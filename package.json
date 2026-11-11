@@ -10,9 +10,11 @@
     "check": "astro check",
     "lint": "eslint .",
     "test": "playwright test",
-    "test:install": "playwright install chromium"
+    "test:install": "playwright install chromium",
+    "og-image": "node scripts/og-image.mjs"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "astro": "^7.4.11"
