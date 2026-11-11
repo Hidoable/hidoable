@@ -138,8 +138,8 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
     fill: none;
     stroke: var(--accent);
     stroke-width: 3.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
   }
 
   /* ---------- Landing animation ----------
@@ -230,11 +230,12 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
   }
   .card--link {
     text-decoration: none;
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
   }
   .card--link:hover {
     border-color: var(--accent);
-    transform: translateY(-2px);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--accent);
   }
   .steps {
     list-style: none;
