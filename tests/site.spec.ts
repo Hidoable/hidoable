@@ -160,6 +160,21 @@ test.describe('light and dark themes', () => {
 });
 
 test.describe('layout and design', () => {
+  test('section illustrations render, are decorative, and fit on a phone', async ({ page }) => {
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      for (const id of ['services', 'work', 'process', 'contact']) {
+        const illo = page.locator(`#${id} svg.illo`);
+        await expect(illo, `illustration in #${id} at ${width}px`).toBeVisible();
+        await expect(illo).toHaveAttribute('aria-hidden', 'true');
+        const box = await illo.boundingBox();
+        expect(box!.width).toBeGreaterThan(150);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+
   test('no horizontal scroll on a phone, and the check stays beside "doable."', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
