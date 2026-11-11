@@ -57,10 +57,18 @@ test.describe('page loads', () => {
     expect(fonts.body).toContain('Plus Jakarta Sans');
   });
 
-  test('favicon is served', async ({ request }) => {
-    const res = await request.get('/favicon.svg');
-    expect(res.status()).toBe(200);
-    expect(res.headers()['content-type']).toContain('svg');
+  test('favicon assets are served', async ({ request }) => {
+    const svg = await request.get('/favicon.svg');
+    expect(svg.status()).toBe(200);
+    expect(svg.headers()['content-type']).toContain('svg');
+
+    const ico = await request.get('/favicon.ico');
+    expect(ico.status()).toBe(200);
+    expect(ico.headers()['content-type']).toMatch(/icon|octet-stream|x-icon/i);
+
+    const png = await request.get('/favicon-32x32.png');
+    expect(png.status()).toBe(200);
+    expect(png.headers()['content-type']).toContain('png');
   });
 
   test('unknown pages show the 404 page', async ({ page }) => {

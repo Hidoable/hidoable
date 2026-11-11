@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "test": "playwright test",
     "test:install": "playwright install chromium",
-    "og-image": "node scripts/og-image.mjs"
+    "og-image": "node scripts/og-image.mjs",
+    "favicons": "node scripts/favicons.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
@@ -28,6 +29,7 @@
     "eslint-plugin-astro": "^3.2.1",
     "eslint-plugin-jsx-a11y-x": "^0.2.0",
     "globals": "^17.14.0",
+    "png-to-ico": "^3.0.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2"
   }
