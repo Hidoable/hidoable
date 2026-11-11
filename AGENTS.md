@@ -12,12 +12,13 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 ## Golden rules
 
 1. **Never commit or push directly to `main`.** All changes go through a branch and a pull request.
-2. **Never force-push** to `main`, and never rewrite history that has been pushed and shared, unless the owner explicitly asks.
+2. **Never force-push** to `main`, and never rewrite shared history, unless the owner explicitly asks. The one routine exception: rebasing your own PR branch onto `main` before merging, pushed with `git push --force-with-lease` (see [Merging](#merging)).
 3. **Ask before anything outward-facing:** pushing a branch, opening, merging or closing a PR, creating, editing or closing issues, creating labels or releases, changing repo settings.
 4. **Never bypass checks:** no `--no-verify`, no skipping hooks, no disabling CI to get green.
 5. **Never commit secrets** (`.env`, API tokens, credentials). If one is committed by accident, stop and tell the owner; rotating the secret matters more than removing it from history.
 6. **Don't revert or overwrite changes you didn't make.** If the working tree has unexpected edits, ask before touching them.
 7. **Every new branch and every PR starts from the latest `main`.** Never branch from, or open a PR against, another feature branch unless the owner specifically asks for it.
+8. **Keep `main`'s history clean: rebase, then squash and merge.** Never merge `main` into a branch, and never create a merge commit on `main`. The repo only allows squash merges.
 
 ## Branching
 
@@ -66,7 +67,7 @@ For visual changes, check the page in a browser in **both light and dark themes*
 ## Pull requests
 
 - **The base branch is always `main`** (`gh pr create --base main`), unless the owner specifically asks for something else. Never target another feature branch.
-- If `main` has moved on since you branched, pull it and rebase onto (or merge) the latest `main` before requesting review. Resolve conflicts on your branch, never on `main`.
+- If `main` has moved on since you branched, pull it and **rebase** onto the latest `main` (never merge `main` into the branch). Resolve conflicts on your branch, never on `main`.
 - Title: same style as a commit subject.
 - Description:
   - What changed and why (1–3 sentences).
@@ -75,8 +76,19 @@ For visual changes, check the page in a browser in **both light and dark themes*
   - Screenshots for visual changes (light and dark).
   - Anything left for a follow-up.
 - Keep PRs reviewable: one concern per PR; split large changes.
-- Prefer **squash merge** so `main` gets one clean commit per PR. Merging is the owner's call.
-- Once merged: `git switch main && git pull --ff-only`, then delete the local branch (`git branch -d <branch>`).
+
+## Merging
+
+Every PR lands on `main` as **one squashed commit**, with no merge commits. GitHub is configured to allow squash merges only.
+
+- **Only merge a PR the owner has approved**, by number or name (e.g. "merge #15"). Agents may run the merge once it's approved; otherwise it's the owner's click.
+- **Steps, every time:**
+  1. `git status`, then `git switch main && git pull --ff-only`.
+  2. `git switch <branch> && git rebase main`. Resolve any conflicts, then `npm run build` must pass.
+  3. If the rebase changed anything, `git push --force-with-lease` (only ever on the PR's own branch, never on `main`).
+  4. `gh pr merge <number> --squash --delete-branch`
+  5. `git switch main && git pull --ff-only`, then delete the local branch (`git branch -D <branch>`; squashed branches aren't recognized as merged, so `-d` refuses).
+- After merging, rebase any other open PR branches onto the new `main` before they are merged.
 
 ## Issues
 
