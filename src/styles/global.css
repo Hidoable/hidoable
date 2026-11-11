@@ -133,6 +133,207 @@ a:not([class]):hover {
   padding-inline: 0.05em;
 }
 
+/* ---------- Headline word animation (hero + section titles) ---------- */
+.nowrap {
+  white-space: nowrap;
+}
+
+.headline-anim .w {
+  display: inline-block;
+}
+
+.headline-anim__tick {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-left: 0.12em;
+  vertical-align: -0.02em;
+  overflow: visible;
+}
+.headline-anim__tick path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.6;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+@keyframes headline-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes headline-swipe {
+  to {
+    background-size: 100% 38%;
+  }
+}
+@keyframes headline-pop {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes headline-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .headline-anim--instant .w {
+    opacity: 0;
+    transform: translateY(0.4em);
+    animation: headline-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  .headline-anim--instant .hl {
+    background-size: 0% 38%;
+    animation:
+      headline-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
+      headline-swipe 0.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+    animation-delay: calc(var(--i) * 70ms), calc(var(--last-i) * 70ms + 340ms);
+  }
+  .headline-anim--instant .headline-anim__tick {
+    opacity: 0;
+    transform: scale(0.6);
+    animation: headline-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+    animation-delay: calc(var(--last-i) * 70ms + 730ms);
+  }
+  .headline-anim--instant .headline-anim__tick path {
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+    animation: headline-draw 0.4s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+    animation-delay: calc(var(--last-i) * 70ms + 780ms);
+  }
+
+  html.js-enabled
+    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
+    .headline-anim--in-view
+    .w {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  html.js-enabled
+    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
+    .headline-anim--in-view
+    .hl {
+    background-size: 0% 38%;
+  }
+  html.js-enabled
+    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
+    .headline-anim--in-view
+    .headline-anim__tick {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  html.js-enabled
+    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
+    .headline-anim--in-view
+    .headline-anim__tick
+    path {
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+  }
+
+  .section-reveal--play .headline-anim--in-view .w {
+    opacity: 0;
+    transform: translateY(0.4em);
+    animation: headline-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  .section-reveal--play .headline-anim--in-view .hl {
+    background-size: 0% 38%;
+    animation:
+      headline-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
+      headline-swipe 0.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+    animation-delay: calc(var(--i) * 70ms), calc(var(--last-i) * 70ms + 340ms);
+  }
+  .section-reveal--play .headline-anim--in-view .headline-anim__tick {
+    opacity: 0;
+    transform: scale(0.6);
+    animation: headline-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+    animation-delay: calc(var(--last-i) * 70ms + 730ms);
+  }
+  .section-reveal--play .headline-anim--in-view .headline-anim__tick path {
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+    animation: headline-draw 0.4s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+    animation-delay: calc(var(--last-i) * 70ms + 780ms);
+  }
+}
+
+/* Section body content: same soft rise as the hero lead / CTAs. */
+.section-reveal {
+  --content-base: calc(var(--last-i, 4) * 70ms + 950ms);
+}
+
+@keyframes content-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js-enabled
+    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
+    .reveal-fade,
+  html.js-enabled
+    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
+    .section__intro
+    .illo,
+  html.js-enabled
+    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
+    .contact-layout
+    > .illo,
+  html.js-enabled
+    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
+    .contact-layout
+    > .reveal-fade {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .section-reveal--instant .reveal-fade,
+  .section-reveal--instant .section__intro .illo,
+  .section-reveal--instant .contact-layout > .illo,
+  .section-reveal--instant .contact-layout > .reveal-fade,
+  .section-reveal--play .reveal-fade,
+  .section-reveal--play .section__intro .illo,
+  .section-reveal--play .contact-layout > .illo,
+  .section-reveal--play .contact-layout > .reveal-fade {
+    opacity: 0;
+    animation: content-fade 0.5s ease forwards;
+  }
+
+  .section-reveal--instant .eyebrow.reveal-fade {
+    animation-delay: 0.35s;
+  }
+  .section-reveal--instant .hero__lead.reveal-fade {
+    animation-delay: 1.35s;
+  }
+  .section-reveal--instant .hero__cta.reveal-fade {
+    animation-delay: 1.5s;
+  }
+
+  .section-reveal--play .eyebrow.reveal-fade {
+    animation-delay: 0ms;
+  }
+  .section-reveal--play .section__intro .illo,
+  .section-reveal--play .contact-layout > .illo {
+    animation-delay: var(--content-base);
+  }
+  .section-reveal--play .reveal-fade:not(.eyebrow) {
+    animation-delay: calc(var(--content-base) + var(--reveal-delay, 0ms) + var(--i, 0) * 100ms);
+  }
+}
+
 /* Visually hidden but still read by screen readers. */
 .sr-only {
   position: absolute;
@@ -187,7 +388,20 @@ svg {
 .section--subtle {
   --surface: var(--bg-subtle);
   background: var(--bg-subtle);
-  border-block: 1px solid var(--border);
+}
+
+/* Apricot top band on cards sitting on tinted section backgrounds. */
+.section--subtle .card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 0.4rem;
+  background: var(--accent);
+}
+.section--subtle .card {
+  position: relative;
+  overflow: hidden;
 }
 
 .section__head {

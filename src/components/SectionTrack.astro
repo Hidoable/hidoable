@@ -1,0 +1,84 @@
+---
+/** Decorative dashed path between page sections (not content). */
+interface Props {
+  /** Background above the track (matches the section before). */
+  toneFrom: 'default' | 'subtle';
+  /** Background below the track (matches the section after). */
+  toneTo: 'default' | 'subtle';
+  /** Horizontal anchor at the top of the path (desktop). */
+  exit: 'left' | 'right';
+  /** Horizontal anchor at the bottom of the path (desktop). */
+  enter: 'left' | 'right';
+}
+
+const { toneFrom, toneTo, exit, enter } = Astro.props;
+
+const x = (side: 'left' | 'right') => (side === 'left' ? 14 : 86);
+
+const exitX = x(exit);
+const enterX = x(enter);
+
+/* Smooth step between exit and enter, mirroring intro illustration zig-zag. */
+const desktopPath = `M ${exitX} 1 C ${exitX} 9, ${enterX} 9, ${enterX} 23`;
+---
+
+<div
+  class="section-track-wrap"
+  class:list={{
+    'section-track-wrap--from-subtle': toneFrom === 'subtle',
+    'section-track-wrap--to-subtle': toneTo === 'subtle',
+  }}
+>
+  <div class="section-track" aria-hidden="true">
+    <svg viewBox="0 0 100 24" preserveAspectRatio="none">
+      <path class="section-track__path" d={desktopPath} />
+    </svg>
+  </div>
+</div>
+
+<style>
+  .section-track-wrap {
+    display: none;
+    --track-from: var(--bg);
+    --track-to: var(--bg);
+    background: linear-gradient(to bottom, var(--track-from) 50%, var(--track-to) 50%);
+  }
+  .section-track-wrap--from-subtle {
+    --track-from: var(--bg-subtle);
+  }
+  .section-track-wrap--to-subtle {
+    --track-to: var(--bg-subtle);
+  }
+
+  .section-track {
+    width: 100%;
+    max-width: var(--max-width);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    height: clamp(2.75rem, 7vw, 4.25rem);
+    color: var(--paper-line);
+  }
+
+  .section-track svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .section-track__path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.15;
+    stroke-linecap: square;
+    stroke-dasharray: 5 6;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.55;
+  }
+
+  @media (min-width: 48rem) {
+    .section-track-wrap {
+      display: block;
+    }
+  }
+</style>

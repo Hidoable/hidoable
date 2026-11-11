@@ -79,7 +79,7 @@ test.describe('hero animation', () => {
     await page.goto('/');
 
     const names = await heroAnimationNames(page);
-    for (const name of ['hero-rise', 'hero-swipe', 'hero-pop', 'hero-draw', 'hero-fade']) {
+    for (const name of ['headline-rise', 'headline-swipe', 'headline-pop', 'headline-draw', 'content-fade']) {
       expect(names).toContain(name);
     }
 
@@ -90,8 +90,8 @@ test.describe('hero animation', () => {
       return {
         words: [...document.querySelectorAll('.hero .w')].map((w) => getComputedStyle(w).opacity),
         highlight: css('.hero .hl').backgroundSize,
-        tick: css('.hero__tick').opacity,
-        tickStroke: css('.hero__tick path').strokeDashoffset,
+        tick: css('.hero .headline-anim__tick').opacity,
+        tickStroke: css('.hero .headline-anim__tick path').strokeDashoffset,
         lead: css('.hero__lead').opacity,
         cta: css('.hero__cta').opacity,
       };
@@ -111,7 +111,7 @@ test.describe('hero animation', () => {
 
     expect(await heroAnimationNames(page)).toEqual([]);
     const opacities = await page.evaluate(() =>
-      ['.hero .w', '.hero__tick', '.hero__lead', '.hero__cta'].flatMap((sel) =>
+      ['.hero .w', '.hero .headline-anim__tick', '.hero__lead', '.hero__cta'].flatMap((sel) =>
         [...document.querySelectorAll(sel)].map((el) => getComputedStyle(el).opacity),
       ),
     );

@@ -5,57 +5,48 @@ import PaperPlane from '../components/illustrations/PaperPlane.astro';
 import SketchToScreen from '../components/illustrations/SketchToScreen.astro';
 import Pinboard from '../components/illustrations/Pinboard.astro';
 import Envelope from '../components/illustrations/Envelope.astro';
+import SectionTrack from '../components/SectionTrack.astro';
+import AnimatedHeading from '../components/AnimatedHeading.astro';
 import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
 ---
 
 <Base>
   <!-- Hero -->
-  <section class="section hero">
+  <section class="section hero section-reveal section-reveal--instant">
     <div class="container">
-      <p class="eyebrow">Indie software studio</p>
-      <h1>
-        {/* Screen readers get the sentence in one piece; the animated word spans are hidden from them. */}
-        <span class="sr-only">Got an idea? Let's make it doable.</span>
-        <span class="hero__words" aria-hidden="true">
-          <span class="w" style="--i: 0">Got</span>
-          <span class="w" style="--i: 1">an</span>
-          <span class="w" style="--i: 2">idea?</span>
-          <span class="w" style="--i: 3">Let's</span>
-          <span class="w" style="--i: 4">make</span>
-          <span class="w" style="--i: 5">it</span>
-          <span class="nowrap"><span class="w hl" style="--i: 6">doable.</span><svg
-              class="hero__tick"
-              viewBox="0 0 24 24"
-              focusable="false"
-              ><path d="M4 12.5l5 5L20 6"></path></svg
-            ></span>
-        </span>
-      </h1>
-      <p class="hero__lead">
+      <p class="eyebrow reveal-fade">Indie software studio</p>
+      <AnimatedHeading
+        level={1}
+        text="Got an idea? Let's make it doable."
+        reveal="instant"
+      />
+      <p class="hero__lead reveal-fade">
         We turn your idea into a website or app quickly, without the agency price tag or
         endless meetings. And every conversation is with a real person invested in getting
         it right.
       </p>
-      <div class="hero__cta">
+      <div class="hero__cta reveal-fade">
         <a class="btn" href="#contact">Start a project</a>
         <a class="btn btn--ghost" href="#work">See our projects</a>
       </div>
     </div>
   </section>
 
+  <SectionTrack toneFrom="default" toneTo="subtle" exit="left" enter="right" />
+
   <!-- Services -->
-  <section class="section section--subtle" id="services">
+  <section class="section section--subtle section-reveal" id="services">
     <div class="container">
       <div class="section__intro">
         <div class="section__head">
-          <p class="eyebrow">What we do</p>
-          <h2>What we can build for you</h2>
+          <p class="eyebrow reveal-fade">What we do</p>
+          <AnimatedHeading text="What we can build for you" />
         </div>
         <PaperPlane />
       </div>
       <div class="grid grid--2">
-        {SERVICES.map((s) => (
-          <article class="card">
+        {SERVICES.map((s, i) => (
+          <article class="card reveal-fade" style={`--i: ${i}`}>
             <h3>{s.title}</h3>
             <p>{s.text}</p>
             <ul>
@@ -67,19 +58,21 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
     </div>
   </section>
 
+  <SectionTrack toneFrom="subtle" toneTo="default" exit="right" enter="left" />
+
   <!-- Process -->
-  <section class="section" id="process">
+  <section class="section section-reveal" id="process">
     <div class="container">
       <div class="section__intro section__intro--flip">
         <div class="section__head">
-          <p class="eyebrow">How we work</p>
-          <h2>From sketch to launch</h2>
+          <p class="eyebrow reveal-fade">How we work</p>
+          <AnimatedHeading text="From sketch to launch" />
         </div>
         <SketchToScreen />
       </div>
       <ol class="grid grid--4 steps">
         {PROCESS.map((step, i) => (
-          <li class="card">
+          <li class="card reveal-fade" style={`--i: ${i}`}>
             <span class="step-num">0{i + 1}</span>
             <h3>{step.title}</h3>
             <p>{step.text}</p>
@@ -89,19 +82,21 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
     </div>
   </section>
 
+  <SectionTrack toneFrom="default" toneTo="subtle" exit="left" enter="right" />
+
   <!-- Work -->
-  <section class="section section--subtle" id="work">
+  <section class="section section--subtle section-reveal" id="work">
     <div class="container">
       <div class="section__intro">
         <div class="section__head">
-          <p class="eyebrow">Our projects</p>
-          <h2>Ideas we've made doable</h2>
+          <p class="eyebrow reveal-fade">Our projects</p>
+          <AnimatedHeading text="Ideas we've made doable" />
         </div>
         <Pinboard />
       </div>
       <div class="grid grid--3">
-        {PROJECTS.map((p) => (
-          <a class="card card--link" href={p.href}>
+        {PROJECTS.map((p, i) => (
+          <a class="card card--link reveal-fade" style={`--i: ${i}`} href={p.href}>
             <span class="tag">{p.tag}</span>
             <h3>{p.title}</h3>
             <p>{p.text}</p>
@@ -111,20 +106,24 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
     </div>
   </section>
 
+  <SectionTrack toneFrom="subtle" toneTo="default" exit="right" enter="left" />
+
   <!-- Contact -->
-  <section class="section" id="contact">
+  <section class="section section-reveal" id="contact">
     <div class="container">
       {/* Envelope on the left; heading and form stacked on the right (desktop). */}
       <div class="contact-layout">
         <div class="section__head">
-          <p class="eyebrow">Contact</p>
-          <h2>Tell us about your project</h2>
-          <p>
+          <p class="eyebrow reveal-fade">Contact</p>
+          <AnimatedHeading text="Tell us about your project" />
+          <p class="reveal-fade">
             Or email us directly at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
           </p>
         </div>
         <Envelope />
-        <ContactForm />
+        <div class="reveal-fade" style="--i: 2">
+          <ContactForm />
+        </div>
       </div>
     </div>
   </section>
@@ -134,105 +133,10 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
   .hero {
     padding-block: clamp(4rem, 12vw, 9rem);
   }
-  .hero h1 {
+  .hero :global(h1) {
     max-width: 18ch;
   }
-  .nowrap {
-    white-space: nowrap;
-  }
-  .w {
-    display: inline-block;
-  }
-  .hero__tick {
-    display: inline-block;
-    width: 0.72em;
-    height: 0.72em;
-    margin-left: 0.12em;
-    vertical-align: -0.02em;
-    overflow: visible;
-  }
-  .hero__tick path {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 3.6;
-    stroke-linecap: square;
-    stroke-linejoin: miter;
-  }
 
-  /* ---------- Landing animation ----------
-     Words rise in, the highlighter draws left to right under "doable.",
-     then the tick draws itself and the lead and buttons fade in (~2s total).
-     Only opacity/transform/background-size animate, so there is no layout
-     shift. Without motion preference (or without CSS animation support)
-     everything simply shows in its final state. */
-  @media (prefers-reduced-motion: no-preference) {
-    .w {
-      opacity: 0;
-      transform: translateY(0.4em);
-      animation: hero-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-      animation-delay: calc(var(--i) * 70ms);
-    }
-    .hero .hl {
-      background-size: 0% 38%;
-      animation:
-        hero-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
-        hero-swipe 0.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-      animation-delay: calc(var(--i) * 70ms), 0.76s;
-    }
-    .hero__tick {
-      opacity: 0;
-      transform: scale(0.6);
-      animation: hero-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 1.15s forwards;
-    }
-    .hero__tick path {
-      stroke-dasharray: 30;
-      stroke-dashoffset: 30;
-      animation: hero-draw 0.4s cubic-bezier(0.6, 0, 0.2, 1) 1.2s forwards;
-    }
-    .hero__lead,
-    .hero__cta {
-      opacity: 0;
-      animation: hero-fade 0.5s ease forwards;
-    }
-    .hero__lead {
-      animation-delay: 1.35s;
-    }
-    .hero__cta {
-      animation-delay: 1.5s;
-    }
-  }
-  @keyframes hero-rise {
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @keyframes hero-swipe {
-    to {
-      background-size: 100% 38%;
-    }
-  }
-  @keyframes hero-pop {
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @keyframes hero-draw {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes hero-fade {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
   .hero__lead {
     margin-top: 1.5rem;
     max-width: 36rem;
