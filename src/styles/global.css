@@ -272,10 +272,17 @@ a:not([class]):hover {
 @keyframes content-fade {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes content-rise {
+  from {
+    transform: translateY(6px);
+  }
+  to {
     transform: none;
   }
 }
@@ -309,7 +316,9 @@ a:not([class]):hover {
   .section-reveal--play .contact-layout > .illo,
   .section-reveal--play .contact-layout > .reveal-fade {
     opacity: 0;
-    animation: content-fade 0.5s ease forwards;
+    animation:
+      content-fade 0.5s ease forwards,
+      content-rise 0.5s ease;
   }
 
   .section-reveal--instant .eyebrow.reveal-fade {

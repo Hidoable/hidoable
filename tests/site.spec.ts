@@ -21,7 +21,9 @@ function motionAnimationNames(page: Page) {
       .filter(
         (name) =>
           typeof name === 'string' &&
-          (name.startsWith('headline-') || name === 'content-fade'),
+          (name.startsWith('headline-') ||
+            name === 'content-fade' ||
+            name === 'content-rise'),
       ),
   );
 }
@@ -158,6 +160,22 @@ test.describe('section motion and structure', () => {
 
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
     await expect(card).toHaveCSS('opacity', '1');
+  });
+
+  test('project cards lift on hover after reveal animations finish', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+
+    const work = page.locator('#work');
+    const projectLink = work.locator('a.card--link').first();
+
+    await work.scrollIntoViewIfNeeded();
+    await expect(work).toHaveClass(/section-reveal--play/);
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+
+    await projectLink.hover();
+    await expect(projectLink).toHaveCSS('transform', 'matrix(1, 0, 0, 1, -2, -2)');
   });
 
   test('section tracks show on desktop and hide on mobile', async ({ page }) => {
