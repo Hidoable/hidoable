@@ -11,9 +11,9 @@ export const SITE = {
 };
 
 export const NAV = [
-  { href: '#services', label: 'Services' },
-  { href: '#work', label: 'Work' },
-  { href: '#process', label: 'Process' },
+  { href: '#services', label: 'What we do' },
+  { href: '#process', label: 'How we work' },
+  { href: '#work', label: 'Our projects' },
   { href: '#contact', label: 'Contact' },
 ];
 
@@ -55,5 +55,5 @@ export const PROCESS = [
   { title: 'Discover', text: 'We talk through goals, audience, and scope.' },
   { title: 'Design & build', text: 'Short iterations with regular previews.' },
   { title: 'Launch', text: 'Deploy, hand over, and document everything.' },
-  { title: 'Support', text: 'Optional ongoing maintenance and improvements.' },
+  { title: 'Beyond launch', text: 'Optional ongoing maintenance and improvements.' },
 ];
