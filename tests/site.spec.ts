@@ -173,13 +173,29 @@ test.describe('layout and design', () => {
     expect(Math.abs(layout.tickTop - layout.wordTop)).toBeLessThan(30);
   });
 
-  test('buttons and cards have sharp corners', async ({ page }) => {
+  test('buttons, cards, tags and form fields have sharp corners', async ({ page }) => {
     await page.goto('/');
-    const radii = await page.evaluate(() =>
-      ['.btn', '.card', '.tag', 'input', 'textarea', '.theme-toggle'].map(
-        (sel) => getComputedStyle(document.querySelector(sel)!).borderRadius,
-      ),
+    // Only visible elements: the form also has hidden inputs (access key, honeypot)
+    // that aren't styled, so a bare `input` selector would test the wrong thing.
+    const selectors = [
+      '.btn',
+      '.card',
+      '.tag',
+      'input[type="text"]',
+      'input[type="email"]',
+      'textarea',
+      '.theme-toggle',
+    ];
+    const radii = await page.evaluate(
+      (sels) =>
+        sels.map((sel) => {
+          const el = document.querySelector(sel);
+          return { sel, radius: el ? getComputedStyle(el).borderRadius : 'missing' };
+        }),
+      selectors,
     );
-    expect(radii.every((r) => r === '0px')).toBe(true);
+    for (const { sel, radius } of radii) {
+      expect(radius, `border-radius of ${sel}`).toBe('0px');
+    }
   });
 });
