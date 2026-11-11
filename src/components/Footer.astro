@@ -1,0 +1,32 @@
+---
+import { SITE } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <p>© {year} {SITE.name}</p>
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-block: 2rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  a {
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--text);
+  }
+</style>
