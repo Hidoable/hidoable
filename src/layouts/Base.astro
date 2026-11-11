@@ -1,4 +1,10 @@
 ---
+// Self-hosted variable fonts (latin subsets load via unicode-range, font-display: swap).
+// Bricolage uses the opsz build so large headings get its quirkier display shapes.
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import bodyFont from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -22,6 +28,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <meta name="color-scheme" content="light dark" />
 
     <meta property="og:type" content="website" />
