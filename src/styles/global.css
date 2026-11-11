@@ -118,9 +118,23 @@ a:not([class]):hover {
 }
 
 /* Highlighter swipe behind a word, e.g. the hero's "doable." */
+/* Drawn as a sized background so it can be animated left to right (see the hero). */
 .hl {
-  background: linear-gradient(transparent 62%, var(--sun) 62%);
+  background: linear-gradient(var(--sun), var(--sun)) left bottom / 100% 38% no-repeat;
   padding-inline: 0.05em;
+}
+
+/* Visually hidden but still read by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 img,
