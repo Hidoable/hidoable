@@ -104,13 +104,13 @@ import { SITE } from '../consts';
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        status.textContent = 'Thanks! I will get back to you soon.';
+        status.textContent = "Thanks! We'll get back to you soon.";
         form.reset();
       } else {
         throw new Error(data.message || 'Request failed');
       }
     } catch {
-      status.textContent = 'Something went wrong. Please email me directly instead.';
+      status.textContent = 'Something went wrong. Please email us directly instead.';
     } finally {
       submit.disabled = false;
     }

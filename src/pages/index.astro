@@ -8,7 +8,7 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
   <!-- Hero -->
   <section class="section hero">
     <div class="container">
-      <p class="eyebrow">Freelance frontend engineer</p>
+      <p class="eyebrow">Indie software studio</p>
       <h1>
         {/* Screen readers get the sentence in one piece; the animated word spans are hidden from them. */}
         <span class="sr-only">Got an idea? Let's make it doable.</span>
@@ -28,12 +28,13 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
         </span>
       </h1>
       <p class="hero__lead">
-        Doable builds fast websites and simple mobile apps for small businesses and
-        founders — from a first landing page to a store-ready app.
+        We turn your idea into a website or app quickly, without the agency price tag or
+        endless meetings. And every conversation is with a real person who cares how it
+        turns out.
       </p>
       <div class="hero__cta">
         <a class="btn" href="#contact">Start a project</a>
-        <a class="btn btn--ghost" href="#work">See my work</a>
+        <a class="btn btn--ghost" href="#work">See our work</a>
       </div>
     </div>
   </section>
@@ -43,7 +44,7 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
     <div class="container">
       <div class="section__head">
         <p class="eyebrow">Services</p>
-        <h2>What I can build for you</h2>
+        <h2>What we can build for you</h2>
       </div>
       <div class="grid grid--2">
         {SERVICES.map((s) => (
@@ -102,9 +103,9 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
     <div class="container">
       <div class="section__head">
         <p class="eyebrow">Contact</p>
-        <h2>Tell me about your project</h2>
+        <h2>Tell us about your project</h2>
         <p>
-          Or email me directly at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+          Or email us directly at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
         </p>
       </div>
       <ContactForm />
