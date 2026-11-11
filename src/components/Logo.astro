@@ -1,0 +1,41 @@
+---
+// Doable "check D" mark: a rounded D with a tick inside ("done" → doable).
+// Colors come from the theme tokens, so it follows light/dark automatically.
+// Keep the geometry in sync with public/favicon.svg.
+interface Props {
+  size?: number;
+}
+const { size = 28 } = Astro.props;
+---
+
+<svg
+  class="logo"
+  width={size}
+  height={size}
+  viewBox="7 6 52 52"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path
+    d="M15 11h15a21 21 0 0 1 0 42H15z"
+    fill="none"
+    stroke="var(--accent-ink)"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M22 33l6 6 11-13"
+    fill="none"
+    stroke="var(--accent)"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
+
+<style>
+  .logo {
+    flex: none;
+    display: block;
+  }
+</style>
