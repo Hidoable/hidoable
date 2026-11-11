@@ -303,8 +303,14 @@ svg {
   cursor: progress;
   transform: none;
 }
+/* Reduced motion: the button never moves. Pressing still flattens the stack
+   (an instant state change, not movement) so clicks get visible feedback. */
 @media (prefers-reduced-motion: reduce) {
   .btn {
     transition: none;
+  }
+  .btn:hover,
+  .btn:active {
+    transform: none;
   }
 }
