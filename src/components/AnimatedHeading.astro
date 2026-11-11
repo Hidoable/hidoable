@@ -1,0 +1,43 @@
+---
+/** Word-rise headline with highlighter + tick on the last word (matches the hero). */
+interface Props {
+  text: string;
+  level?: 1 | 2;
+  /** `instant` on load (hero); `in-view` when scrolled into view (section titles). */
+  reveal?: 'instant' | 'in-view';
+  class?: string;
+}
+
+const { text, level = 2, reveal = 'in-view', class: className } = Astro.props;
+
+const parts = text.trim().split(/\s+/);
+const lastWord = parts.pop() ?? text;
+const leading = parts;
+const lastIndex = leading.length;
+
+const Tag = level === 1 ? 'h1' : 'h2';
+---
+
+<Tag class={className}>
+  <span class="sr-only">{text}</span>
+  <span
+    class:list={[
+      'headline-anim',
+      reveal === 'instant' ? 'headline-anim--instant' : 'headline-anim--in-view',
+    ]}
+    style={`--last-i: ${lastIndex}`}
+    aria-hidden="true"
+  >
+  {leading.map((word, i) => (
+    <>
+      <span class="w" style={`--i: ${i}`}>{word}</span>{' '}
+    </>
+  ))}
+    <span class="nowrap">
+      <span class="w hl" style={`--i: ${lastIndex}`}>{lastWord}</span>
+      <svg class="headline-anim__tick" viewBox="0 0 24 24" focusable="false">
+        <path d="M4 12.5l5 5L20 6"></path>
+      </svg>
+    </span>
+  </span>
+</Tag>

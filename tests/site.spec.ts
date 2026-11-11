@@ -12,13 +12,19 @@ function trackErrors(page: Page) {
   return errors;
 }
 
-/** Names of the hero's CSS animations currently attached to the document. */
-function heroAnimationNames(page: Page) {
+/** CSS motion animation names on the page (headline + content fade). */
+function motionAnimationNames(page: Page) {
   return page.evaluate(() =>
     document
       .getAnimations()
       .map((a) => (a as CSSAnimation).animationName)
-      .filter((name) => name?.startsWith('hero-')),
+      .filter(
+        (name) =>
+          typeof name === 'string' &&
+          (name.startsWith('headline-') ||
+            name === 'content-fade' ||
+            name === 'content-rise'),
+      ),
   );
 }
 
@@ -78,8 +84,8 @@ test.describe('hero animation', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
 
-    const names = await heroAnimationNames(page);
-    for (const name of ['hero-rise', 'hero-swipe', 'hero-pop', 'hero-draw', 'hero-fade']) {
+    const names = await motionAnimationNames(page);
+    for (const name of ['headline-rise', 'headline-swipe', 'headline-pop', 'headline-draw', 'content-fade']) {
       expect(names).toContain(name);
     }
 
@@ -90,8 +96,8 @@ test.describe('hero animation', () => {
       return {
         words: [...document.querySelectorAll('.hero .w')].map((w) => getComputedStyle(w).opacity),
         highlight: css('.hero .hl').backgroundSize,
-        tick: css('.hero__tick').opacity,
-        tickStroke: css('.hero__tick path').strokeDashoffset,
+        tick: css('.hero .headline-anim__tick').opacity,
+        tickStroke: css('.hero .headline-anim__tick path').strokeDashoffset,
         lead: css('.hero__lead').opacity,
         cta: css('.hero__cta').opacity,
       };
@@ -109,13 +115,101 @@ test.describe('hero animation', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
 
-    expect(await heroAnimationNames(page)).toEqual([]);
+    expect(await motionAnimationNames(page)).toEqual([]);
     const opacities = await page.evaluate(() =>
-      ['.hero .w', '.hero__tick', '.hero__lead', '.hero__cta'].flatMap((sel) =>
+      ['.hero .w', '.hero .headline-anim__tick', '.hero__lead', '.hero__cta'].flatMap((sel) =>
         [...document.querySelectorAll(sel)].map((el) => getComputedStyle(el).opacity),
       ),
     );
     expect(opacities.every((o) => o === '1')).toBe(true);
+  });
+});
+
+test.describe('section motion and structure', () => {
+  test('section titles are animated headings with accessible names', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'What we can build for you' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'From sketch to launch' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: "Ideas we've made doable" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Tell us about your project' }),
+    ).toBeVisible();
+
+    const sectionHeadings = page.locator('section.section-reveal h2 .headline-anim--in-view');
+    await expect(sectionHeadings).toHaveCount(4);
+  });
+
+  test('scroll reveal plays section content after the headline', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+
+    const services = page.locator('#services');
+    const card = services.locator('.card').first();
+    await expect(services).not.toHaveClass(/section-reveal--play/);
+    await expect(card).toHaveCSS('opacity', '0');
+
+    await services.scrollIntoViewIfNeeded();
+    await expect(services).toHaveClass(/section-reveal--play/);
+
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    await expect(card).toHaveCSS('opacity', '1');
+  });
+
+  test('project cards lift on hover after reveal animations finish', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+
+    const work = page.locator('#work');
+    const projectLink = work.locator('a.card--link').first();
+
+    await work.scrollIntoViewIfNeeded();
+    await expect(work).toHaveClass(/section-reveal--play/);
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+
+    await projectLink.hover();
+    await expect(projectLink).toHaveCSS('transform', 'matrix(1, 0, 0, 1, -2, -2)');
+  });
+
+  test('section tracks show on desktop and hide on mobile', async ({ page }) => {
+    await page.goto('/');
+
+    const tracks = page.locator('.section-track-wrap');
+    await expect(tracks).toHaveCount(4);
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(tracks.first()).toBeVisible();
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (let i = 0; i < (await tracks.count()); i++) {
+      await expect(tracks.nth(i)).toBeHidden();
+    }
+  });
+
+  test('tinted sections drop band borders but keep card accent bands', async ({ page }) => {
+    await page.goto('/');
+    const services = page.locator('#services');
+    const card = services.locator('.card').first();
+
+    const sectionBorders = await services.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { top: s.borderTopWidth, bottom: s.borderBottomWidth };
+    });
+    expect(sectionBorders.top).toBe('0px');
+    expect(sectionBorders.bottom).toBe('0px');
+
+    const bandHeight = await card.evaluate((el) =>
+      parseFloat(getComputedStyle(el, '::before').height),
+    );
+    expect(bandHeight).toBeGreaterThan(5);
+    expect(bandHeight).toBeLessThan(8);
   });
 });
 
@@ -181,7 +275,7 @@ test.describe('layout and design', () => {
     const layout = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
-      tickTop: document.querySelector('.hero__tick')!.getBoundingClientRect().top,
+      tickTop: document.querySelector('.hero .headline-anim__tick')!.getBoundingClientRect().top,
       wordTop: document.querySelector('.hero .hl')!.getBoundingClientRect().top,
     }));
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
