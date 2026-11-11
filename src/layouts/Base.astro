@@ -40,10 +40,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <!-- Runs before first paint so there is no flash of the wrong theme. -->
     <script is:inline>
       (function () {
-        var theme;
+        let theme;
         try {
           theme = localStorage.getItem('theme');
-        } catch (e) {}
+        } catch {
+          // Storage blocked (e.g. private mode): fall back to the system preference.
+        }
         if (theme !== 'light' && theme !== 'dark') {
           theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }

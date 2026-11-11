@@ -12,6 +12,17 @@ npm run build    # outputs to dist/
 npm run preview
 ```
 
+## Lint and test
+
+```bash
+npm run lint           # ESLint
+npm run check          # astro check (types)
+npm run test:install   # once: download Chromium for Playwright
+npm test               # end-to-end tests against a production build
+```
+
+CI runs lint, type-check and the tests on every pull request.
+
 ## Customize
 
 - **Content:** everything (name, email, services, projects, process) lives in `src/consts.ts`.
