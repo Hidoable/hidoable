@@ -19,7 +19,11 @@
   --sun: #ffd98a; /* butter */
   --sage: #5e8c72;
 
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Body: Plus Jakarta Sans. Display (brand name, h1, h2): Bricolage Grotesque.
+     Both self-hosted via @fontsource-variable and preloaded in Base.astro. */
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius: 12px;
@@ -83,6 +87,13 @@ h3 {
   line-height: 1.15;
   letter-spacing: -0.02em;
   margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 h1 {
