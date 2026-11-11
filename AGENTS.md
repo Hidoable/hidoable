@@ -14,11 +14,12 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 1. **Never commit or push directly to `main`.** All changes go through a branch and a pull request.
 2. **Never force-push** to `main`, and never rewrite shared history, unless the owner explicitly asks. The one routine exception: rebasing your own PR branch onto `main` before merging, pushed with `git push --force-with-lease` (see [Merging](#merging)).
 3. **Ask before anything outward-facing:** pushing a branch, opening, merging or closing a PR, creating, editing or closing issues, creating labels or releases, changing repo settings.
-4. **Never bypass checks:** no `--no-verify`, no skipping hooks, no disabling CI to get green.
-5. **Never commit secrets** (`.env`, API tokens, credentials). If one is committed by accident, stop and tell the owner; rotating the secret matters more than removing it from history.
-6. **Don't revert or overwrite changes you didn't make.** If the working tree has unexpected edits, ask before touching them.
-7. **Every new branch and every PR starts from the latest `main`.** Never branch from, or open a PR against, another feature branch unless the owner specifically asks for it.
-8. **Keep `main`'s history clean: rebase, then squash and merge.** Never merge `main` into a branch, and never create a merge commit on `main`. The repo only allows squash merges.
+4. **Never push a branch with failing lint or tests.** Run `npm run lint`, `npm run check`, and `npm test` locally first; fix failures (or add the tests your change needs) before `git push`. If checks cannot be run in your environment, say so and do not push until the owner confirms.
+5. **Never bypass checks:** no `--no-verify`, no skipping hooks, no disabling CI to get green.
+6. **Never commit secrets** (`.env`, API tokens, credentials). If one is committed by accident, stop and tell the owner; rotating the secret matters more than removing it from history.
+7. **Don't revert or overwrite changes you didn't make.** If the working tree has unexpected edits, ask before touching them.
+8. **Every new branch and every PR starts from the latest `main`.** Never branch from, or open a PR against, another feature branch unless the owner specifically asks for it.
+9. **Keep `main`'s history clean: rebase, then squash and merge.** Never merge `main` into a branch, and never create a merge commit on `main`. The repo only allows squash merges.
 
 ## Branching
 
@@ -53,9 +54,9 @@ git switch main && git pull --ff-only && git switch -c <type>/<short-name>
 - Commit `package-lock.json` whenever dependencies change. Never commit `node_modules/`, `dist/` or `.astro/`.
 - Agents add a `Co-Authored-By:` trailer for attribution when their tooling provides one.
 
-## Before opening a pull request
+## Before pushing or opening a pull request
 
-Run these and make sure they pass with no new warnings. CI (`.github/workflows/ci.yml`) runs the same lint, type-check and test steps on every PR:
+Run these and make sure they pass with no new warnings—the same gates apply before **any** `git push` to a remote branch, not only when opening the PR. CI (`.github/workflows/ci.yml`) runs the same lint, type-check and test steps on every PR:
 
 ```bash
 npm ci
@@ -66,7 +67,8 @@ npm test         # Playwright: builds, previews and tests the site
 
 - First time only: `npm run test:install` downloads the Chromium browser Playwright uses.
 - On Windows, `npm ci` fails with `EPERM` while a dev server is running (it can't delete files the server has open). Stop the dev server first, or run the clean install in a separate clone.
-- When you change behavior covered by the tests (hero animation, themes, layout, contact form), update `tests/site.spec.ts` in the same PR.
+- **Every new feature or user-visible behavior change** needs Playwright coverage in the same PR—usually in `tests/site.spec.ts`. Extend existing tests when you can; add new cases when behavior is new. Do not open a feature PR with only manual testing.
+- When you touch behavior already under test (hero animation, themes, layout, contact form), keep those tests in sync with the implementation.
 
 For visual changes, check the page in a browser in **both light and dark themes** and at phone width. For color changes, confirm text contrast meets WCAG AA (4.5:1 for body text).
 
@@ -82,6 +84,7 @@ For visual changes, check the page in a browser in **both light and dark themes*
   - Screenshots for visual changes (light and dark).
   - Anything left for a follow-up.
 - Keep PRs reviewable: one concern per PR; split large changes.
+- In the PR description, list the lint/check/test commands you ran and that they passed.
 
 ## Merging
 
