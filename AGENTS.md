@@ -82,12 +82,14 @@ For visual changes, check the page in a browser in **both light and dark themes*
 Every PR lands on `main` as **one squashed commit**, with no merge commits. GitHub is configured to allow squash merges only.
 
 - **Only merge a PR the owner has approved**, by number or name (e.g. "merge #15"). Agents may run the merge once it's approved; otherwise it's the owner's click.
+- **Only merge when every check has finished and is green.** Check with `gh pr checks <number>`: nothing may be pending or failing. Checks reported as **skipped/skipping count as green** (e.g. Netlify's "Header rules", "Pages changed", "Redirect rules" skip when a PR doesn't touch them). If anything is pending or failing, stop and tell the owner instead of merging.
 - **Steps, every time:**
   1. `git status`, then `git switch main && git pull --ff-only`.
   2. `git switch <branch> && git rebase main`. Resolve any conflicts, then `npm run build` must pass.
-  3. If the rebase changed anything, `git push --force-with-lease` (only ever on the PR's own branch, never on `main`).
-  4. `gh pr merge <number> --squash --delete-branch`
-  5. `git switch main && git pull --ff-only`, then delete the local branch (`git branch -D <branch>`; squashed branches aren't recognized as merged, so `-d` refuses).
+  3. If the rebase changed anything, `git push --force-with-lease` (only ever on the PR's own branch, never on `main`). This restarts the checks.
+  4. Wait until `gh pr checks <number>` shows every check finished and green (pass or skipping).
+  5. `gh pr merge <number> --squash --delete-branch`
+  6. `git switch main && git pull --ff-only`, then delete the local branch (`git branch -D <branch>`; squashed branches aren't recognized as merged, so `-d` refuses).
 - After merging, rebase any other open PR branches onto the new `main` before they are merged.
 
 ## Issues
