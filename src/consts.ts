@@ -80,6 +80,7 @@ export const OFFER = {
     'Offer ends January 31, 2027, or when all ten spots are claimed, whichever comes first.',
     'A spot is claimed with a signed agreement and deposit.',
     '20% off the final price of template and custom builds. Ongoing maintenance isn’t included.',
+    'Hosting and domain fees aren’t included in the discount.',
   ],
   // Shown instead once the offer has ended.
   closed: {
