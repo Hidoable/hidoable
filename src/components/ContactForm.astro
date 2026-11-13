@@ -1,9 +1,11 @@
 ---
 import { PUBLIC_WEB3FORMS_KEY } from 'astro:env/client';
 
-// Without a key (CI, local builds with no .env) the form still renders, but the
-// script skips the request and points people to email instead.
+// Without a key (CI, local builds with no .env) the form still renders, but it
+// can't send: the submit button is disabled and an email notice shows in the
+// HTML itself, so this also holds without JavaScript (no POST with an empty key).
 const accessKey = PUBLIC_WEB3FORMS_KEY ?? '';
+const OFFLINE = 'Our form is offline right now. Please email us directly instead.';
 ---
 
 <form
@@ -35,8 +37,12 @@ const accessKey = PUBLIC_WEB3FORMS_KEY ?? '';
   </label>
 
   <div class="actions">
-    <button type="submit" class="btn" id="contact-submit">Send message</button>
-    <p class="status" id="contact-status" role="status" aria-live="polite"></p>
+    <button type="submit" class="btn" id="contact-submit" disabled={!accessKey}>
+      Send message
+    </button>
+    <p class="status" id="contact-status" role="status" aria-live="polite">
+      {!accessKey && OFFLINE}
+    </p>
   </div>
 </form>
 
