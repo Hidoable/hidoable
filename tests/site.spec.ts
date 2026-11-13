@@ -342,6 +342,14 @@ test.describe('process timeline', () => {
     await expect(note).toContainText('App Store and Google Play review');
   });
 
+  test('says hosting and domain fees are separate on launch', async ({ page }) => {
+    await page.goto('/');
+    const launch = page.locator('#process .timeline > li').filter({ hasText: 'Go live!' });
+    await expect(launch).toContainText('Hosting and domain fees aren’t included.');
+    await expect(launch).toContainText('Pay the providers directly, or have us handle it');
+    await expect(launch).toContainText('we’ll just need those fees before we go live');
+  });
+
   test('timeline fits on a phone with the line beside the markers', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
