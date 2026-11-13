@@ -9,7 +9,8 @@ import AnimatedHeading from '../components/AnimatedHeading.astro';
 import ServiceList from '../components/ServiceList.astro';
 import ProcessTimeline from '../components/ProcessTimeline.astro';
 import FoundingOffer from '../components/FoundingOffer.astro';
-import { SITE } from '../consts';
+import PricingMenu from '../components/PricingMenu.astro';
+import { SITE, PRICING } from '../consts';
 ---
 
 <Base>
@@ -77,8 +78,21 @@ import { SITE } from '../consts';
 
   <SectionTrack toneFrom="subtle" toneTo="default" exit="right" enter="left" />
 
+  <!-- Pricing -->
+  <section class="section section-reveal" id="pricing">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow reveal-fade">{PRICING.eyebrow}</p>
+        <AnimatedHeading text={PRICING.heading} />
+      </div>
+      <PricingMenu />
+    </div>
+  </section>
+
+  <SectionTrack toneFrom="default" toneTo="subtle" exit="left" enter="right" />
+
   <!-- Contact -->
-  <section class="section section-reveal" id="contact">
+  <section class="section section--subtle section-reveal" id="contact">
     <div class="container">
       {/* Envelope on the left; heading and form stacked on the right (desktop). */}
       <div class="contact-layout">

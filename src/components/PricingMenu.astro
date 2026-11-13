@@ -1,0 +1,263 @@
+---
+// Pricing as a paper receipt / menu: templates and custom side by side, care
+// plans and the do-it-yourself training below, fine print as the footer.
+// Every price line uses dotted leaders between the name and the price.
+//
+// While the founding offer is open (src/lib/offer.ts), template lines also
+// show the discounted price and a note covers custom builds. Those bits are
+// marked [data-founding]: left out of the build once the offer has ended, and
+// removed in the browser if it ends after this build.
+import { OFFER, PRICING, type PriceLine } from '../consts';
+import { isOfferOpen } from '../lib/offer';
+
+const founding = isOfferOpen(OFFER, new Date());
+const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+const discounted = (n: number) => Math.round((n * (100 - OFFER.discount)) / 100);
+const price = (line: PriceLine) =>
+  line.from !== undefined
+    ? `from ${usd(line.from)}`
+    : `usually ${usd(line.min ?? 0)}–${usd(line.max ?? 0)}`;
+---
+
+<div class="receipt-wrap">
+<div
+  class="receipt"
+  data-pricing
+  data-ends-on={OFFER.endsOn}
+  data-spots-total={OFFER.spotsTotal}
+  data-spots-taken={OFFER.spotsTaken}
+>
+  <p class="receipt__top" aria-hidden="true">
+    <span>Doable</span>
+    <span>Price list</span>
+  </p>
+
+  <div class="receipt__cols">
+    {
+      [PRICING.templates, PRICING.custom].map((group) => (
+        <section class="receipt__group" aria-labelledby={`price-${group.title.toLowerCase()}`}>
+          <h3 id={`price-${group.title.toLowerCase()}`}>{group.title}</h3>
+          <p class="receipt__time">{group.time}</p>
+          <ul class="receipt__lines">
+            {group.items.map((line) => (
+              <li class="line">
+                <span class="line__name">{line.name}</span>
+                <span class="line__dots" aria-hidden="true" />
+                <span class="line__price">
+                  {price(line)}
+                  {founding && line.from !== undefined && (
+                    <span class="line__founding" data-founding>
+                      <span class="sr-only">, </span>founding {usd(discounted(line.from))}
+                    </span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {founding && group === PRICING.custom && (
+            <p class="receipt__founding-note" data-founding>
+              {PRICING.foundingCustomNote}
+            </p>
+          )}
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="receipt__group receipt__care" aria-labelledby="price-care">
+    <h3 id="price-care">{PRICING.care.title}</h3>
+    <p class="receipt__time">{PRICING.care.time}</p>
+    <ul class="receipt__lines">
+      {
+        PRICING.care.plans.map((plan) => (
+          <li class="line line--detail">
+            <span class="line__name">{plan.name}</span>
+            <span class="line__dots" aria-hidden="true" />
+            <span class="line__price">{usd(plan.price)}/month</span>
+            <span class="line__text">{plan.text}</span>
+          </li>
+        ))
+      }
+      <li class="line line--detail line--diy">
+        <span class="line__name">{PRICING.care.diy.name}</span>
+        <span class="line__dots" aria-hidden="true"></span>
+        <span class="line__price">
+          {usd(PRICING.care.diy.price)}, {PRICING.care.diy.unit}
+        </span>
+        <span class="line__text">{PRICING.care.diy.text}</span>
+      </li>
+    </ul>
+  </section>
+
+  <ul class="receipt__notes">
+    {PRICING.notes.map((note) => <li>{note}</li>)}
+  </ul>
+</div>
+</div>
+
+<script>
+  import { isOfferOpen } from '../lib/offer';
+
+  // Drop founding prices if the offer ended after this page was built.
+  const receipt = document.querySelector<HTMLElement>('[data-pricing]');
+  if (receipt?.querySelector('[data-founding]')) {
+    const offer = {
+      endsOn: receipt.dataset.endsOn ?? '',
+      spotsTotal: Number(receipt.dataset.spotsTotal),
+      spotsTaken: Number(receipt.dataset.spotsTaken),
+    };
+    if (!isOfferOpen(offer, new Date())) {
+      receipt.querySelectorAll('[data-founding]').forEach((el) => el.remove());
+    }
+  }
+</script>
+
+<style>
+  /* The paper shadow lives on a wrapper as a drop-shadow, so it follows the
+     torn edge (a box-shadow on the receipt itself would be clipped). */
+  .receipt-wrap {
+    max-width: 56rem;
+    filter: drop-shadow(6px 6px 0 var(--paper-line));
+  }
+  .receipt {
+    --surface: var(--bg);
+    position: relative;
+    padding: 2rem clamp(1.25rem, 4vw, 2.75rem) 2.5rem;
+    background: var(--bg);
+    border: 1.5px solid var(--paper-line);
+    /* Torn receipt edge along the bottom. */
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      95% calc(100% - 10px),
+      90% 100%,
+      85% calc(100% - 10px),
+      80% 100%,
+      75% calc(100% - 10px),
+      70% 100%,
+      65% calc(100% - 10px),
+      60% 100%,
+      55% calc(100% - 10px),
+      50% 100%,
+      45% calc(100% - 10px),
+      40% 100%,
+      35% calc(100% - 10px),
+      30% 100%,
+      25% calc(100% - 10px),
+      20% 100%,
+      15% calc(100% - 10px),
+      10% 100%,
+      5% calc(100% - 10px),
+      0 100%
+    );
+  }
+
+  .receipt__top {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 2px dashed var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+  }
+
+  .receipt__cols {
+    display: grid;
+    gap: 2rem 3rem;
+  }
+  @media (min-width: 48rem) {
+    .receipt__cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .receipt__group h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+  .receipt__time {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-ink);
+    margin-top: 0.15rem;
+  }
+
+  .receipt__lines {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+  }
+  .line__name {
+    font-weight: 600;
+  }
+  .line__dots {
+    flex: 1 1 1.5rem;
+    min-width: 1.5rem;
+    border-bottom: 2px dotted var(--text-muted);
+    transform: translateY(-0.3em);
+  }
+  .line__price {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    text-align: right;
+    margin-left: auto;
+  }
+  .line__founding {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--accent-2-ink);
+  }
+  .line__founding::before {
+    content: '★ ';
+  }
+  .line__text {
+    flex-basis: 100%;
+    margin-top: 0.2rem;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .receipt__founding-note {
+    margin-top: 0.9rem;
+    padding: 0.4rem 0.7rem;
+    display: inline-block;
+    font-size: 0.9rem;
+    background: var(--accent-2-soft);
+    color: var(--accent-2-ink);
+  }
+
+  .receipt__care {
+    margin-top: 2.25rem;
+    padding-top: 1.75rem;
+    border-top: 2px dashed var(--border);
+  }
+  .line--diy {
+    margin-top: 0.4rem;
+  }
+
+  .receipt__notes {
+    margin: 2rem 0 0;
+    padding: 1.25rem 0 0 1.1rem;
+    border-top: 2px dashed var(--border);
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+</style>

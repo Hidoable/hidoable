@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { OFFER } from '../src/consts';
+import { OFFER, PRICING } from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
 const HEADLINE = "Got an idea? Let's make it doable.";
@@ -40,7 +40,7 @@ test.describe('page loads', () => {
     await expect(page.getByRole('heading', { level: 1, name: HEADLINE })).toBeAttached();
     await expect(page.getByRole('link', { name: 'Doable', exact: true })).toBeVisible();
 
-    for (const id of ['services', 'offer', 'process', 'contact']) {
+    for (const id of ['services', 'offer', 'process', 'pricing', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
 
@@ -148,11 +148,14 @@ test.describe('section motion and structure', () => {
       page.getByRole('heading', { level: 2, name: 'Be one of our first ten' }),
     ).toBeVisible();
     await expect(
+      page.getByRole('heading', { level: 2, name: 'What it costs' }),
+    ).toBeVisible();
+    await expect(
       page.getByRole('heading', { level: 2, name: 'Tell us about your project' }),
     ).toBeVisible();
 
     const sectionHeadings = page.locator('section.section-reveal h2 .headline-anim--in-view');
-    await expect(sectionHeadings).toHaveCount(4);
+    await expect(sectionHeadings).toHaveCount(5);
   });
 
   test('scroll reveal plays section content after the headline', async ({ page }) => {
@@ -176,7 +179,7 @@ test.describe('section motion and structure', () => {
     await page.goto('/');
 
     const tracks = page.locator('.section-track-wrap');
-    await expect(tracks).toHaveCount(4);
+    await expect(tracks).toHaveCount(5);
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await expect(tracks.first()).toBeVisible();
@@ -336,6 +339,16 @@ test.describe('process timeline', () => {
     await expect(launch).toContainText('we’ll just need those fees before we go live');
   });
 
+  test('offers paid training for websites and blogs after launch', async ({ page }) => {
+    await page.goto('/');
+    const after = page
+      .locator('#process .timeline > li')
+      .filter({ hasText: 'After launch, your call' });
+    await expect(after).toContainText(
+      'for websites and blogs, take our 30-minute training ($50, one time)',
+    );
+  });
+
   test('timeline fits on a phone with the line beside the markers', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
@@ -429,6 +442,85 @@ test.describe('founding offer', () => {
   });
 });
 
+test.describe('pricing', () => {
+  const usd = (n: number) => '$' + n.toLocaleString('en-US');
+  const founding = (n: number) => Math.round((n * (100 - OFFER.discount)) / 100);
+
+  test('lists template and custom prices from the data', async ({ page }) => {
+    await page.goto('/');
+    const pricing = page.locator('#pricing');
+    for (const [title, group] of [
+      ['Templates', PRICING.templates],
+      ['Custom', PRICING.custom],
+    ] as const) {
+      const block = pricing.getByRole('region', { name: title });
+      await expect(block).toContainText(group.time);
+      const lines = block.locator('.line');
+      await expect(lines).toHaveCount(group.items.length);
+      for (const [i, item] of group.items.entries()) {
+        await expect(lines.nth(i).locator('.line__name')).toHaveText(item.name);
+        const expected =
+          item.from !== undefined
+            ? `from ${usd(item.from)}`
+            : `usually ${usd(item.min!)}–${usd(item.max!)}`;
+        await expect(lines.nth(i).locator('.line__price')).toContainText(expected);
+      }
+    }
+  });
+
+  test('shows founding prices while the offer is open', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-01T12:00:00') });
+    await page.goto('/');
+    const templates = page.locator('#pricing').getByRole('region', { name: 'Templates' });
+    const tags = templates.locator('.line__founding');
+    await expect(tags).toHaveCount(PRICING.templates.items.length);
+    for (const [i, item] of PRICING.templates.items.entries()) {
+      await expect(tags.nth(i)).toContainText(usd(founding(item.from!)));
+    }
+    await expect(page.locator('#pricing')).toContainText(PRICING.foundingCustomNote);
+    // Reads as one phrase: "from $500, founding $400".
+    const first = PRICING.templates.items[0].from!;
+    const escape = (t: string) => t.replace(/[$.]/g, '\\$&');
+    await expect(templates.locator('.line__price').first()).toHaveText(
+      new RegExp(`from ${escape(usd(first))}\\s*, founding ${escape(usd(founding(first)))}`),
+    );
+  });
+
+  test('drops founding prices after the offer ends', async ({ page }) => {
+    await page.clock.install({ time: new Date('2027-02-01T09:00:00') });
+    await page.goto('/');
+    const pricing = page.locator('#pricing');
+    await expect(pricing.locator('[data-founding]')).toHaveCount(0);
+    await expect(pricing).not.toContainText('founding');
+    await expect(pricing).toContainText('from $500');
+  });
+
+  test('lists care plans, the training and the fine print', async ({ page }) => {
+    await page.goto('/');
+    const care = page.locator('#pricing').getByRole('region', { name: 'Care plans' });
+    await expect(care).toContainText('Websites & blogs');
+    await expect(care).toContainText('$39/month');
+    await expect(care).toContainText('Web & mobile apps');
+    await expect(care).toContainText('$99/month');
+    await expect(care).toContainText('30-minute CMS training');
+    await expect(care).toContainText('$50, one time');
+    await expect(page.locator('#pricing .receipt__notes li')).toHaveText(PRICING.notes);
+    await expect(page.locator('#pricing')).toContainText(
+      'Prices don’t include hosting, domain or app store fees',
+    );
+  });
+
+  test('has a nav link and fits on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    await expect(page.locator('a[href$="#pricing"]').first()).toBeAttached();
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(375);
+    const box = await page.locator('#pricing .receipt').boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(375);
+  });
+});
+
 test.describe('light and dark themes', () => {
   test('follows the system preference on first visit', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -470,6 +562,35 @@ test.describe('light and dark themes', () => {
 });
 
 test.describe('layout and design', () => {
+  test('header nav stays on one line and never overflows', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const links = page.locator('.header nav a');
+    for (const width of [375, 667, 768, 801, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 700 });
+      const layout = await page.evaluate(() => {
+        const inner = document.querySelector('.header__inner')!;
+        const visible = [...document.querySelectorAll<HTMLElement>('.header nav a')].filter(
+          (a) => a.offsetParent !== null,
+        );
+        return {
+          overflow: inner.scrollWidth - inner.clientWidth,
+          docWidth: document.documentElement.scrollWidth,
+          visible: visible.length,
+          tallest: Math.max(...visible.map((a) => a.getBoundingClientRect().height)),
+        };
+      });
+      expect(layout.overflow, `header overflow at ${width}px`).toBeLessThanOrEqual(0);
+      expect(layout.docWidth, `page width at ${width}px`).toBeLessThanOrEqual(width);
+      // One line of text per link (no "What we / do" wrapping).
+      expect(layout.tallest, `link height at ${width}px`).toBeLessThan(30);
+      // Full nav from 801px up; only Contact below that.
+      expect(layout.visible, `visible links at ${width}px`).toBe(
+        width > 800 ? await links.count() : 1,
+      );
+    }
+  });
+
   test('section illustrations render, are decorative, and fit on a phone', async ({ page }) => {
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 900 });
