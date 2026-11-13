@@ -89,6 +89,99 @@ test.describe('page loads', () => {
   });
 });
 
+test.describe('contact form delivery', () => {
+  const WEB3FORMS = 'https://api.web3forms.com/submit';
+
+  async function fillForm(page: Page) {
+    await page.getByLabel('Name').fill('Test Person');
+    await page.getByLabel('Email').fill('test@example.com');
+    await page.getByLabel('What do you need?').fill('A small website.');
+  }
+
+  test('access key comes from the environment, never a hardcoded value', async ({ page }) => {
+    await page.goto('/');
+    const form = page.locator('#contact-form');
+    const key = await form.locator('input[name="access_key"]').inputValue();
+    const configured = await form.getAttribute('data-configured');
+    expect(key).not.toBe('YOUR_WEB3FORMS_ACCESS_KEY');
+    // Set (local .env / Netlify) or unset (CI), and the flag matches.
+    expect(configured).toBe(key ? 'true' : 'false');
+  });
+
+  test('a build without a key cannot submit, even without JavaScript', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    let requests = 0;
+    await page.route(WEB3FORMS, async (route) => {
+      requests++;
+      await route.abort();
+    });
+    await page.goto('/');
+    const form = page.locator('#contact-form');
+    const submit = page.locator('#contact-submit');
+    const status = page.locator('#contact-status');
+    if ((await form.getAttribute('data-configured')) === 'true') {
+      // Keyed build (local .env / Netlify): sending is enabled, no notice.
+      await expect(submit).toBeEnabled();
+      await expect(status).toHaveText('');
+    } else {
+      // Key-less build (CI): disabled button and a visible email notice in the HTML.
+      await expect(submit).toBeDisabled();
+      await expect(status).toHaveText(
+        'Our form is offline right now. Please email us directly instead.',
+      );
+      await fillForm(page);
+      await page.getByLabel('Name').press('Enter');
+      await page.waitForTimeout(300);
+      expect(requests).toBe(0);
+      expect(new URL(page.url()).hostname).toBe('127.0.0.1');
+    }
+    await context.close();
+  });
+
+  test('sends the form to Web3Forms and shows a thank-you', async ({ page }) => {
+    const sent: string[] = [];
+    // Mocked: tests never send real email.
+    await page.route(WEB3FORMS, async (route) => {
+      sent.push(route.request().postData() ?? '');
+      await route.fulfill({ json: { success: true } });
+    });
+    await page.goto('/');
+    await page.locator('#contact-form').evaluate((form: HTMLFormElement) => {
+      form.dataset.configured = 'true';
+      (form.querySelector('input[name="access_key"]') as HTMLInputElement).value = 'test-key';
+      (form.querySelector('#contact-submit') as HTMLButtonElement).disabled = false;
+    });
+    await fillForm(page);
+    await page.getByRole('button', { name: 'Send message' }).click();
+
+    await expect(page.locator('#contact-status')).toHaveText("Thanks! We'll get back to you soon.");
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toContain('test-key');
+    expect(sent[0]).toContain('test@example.com');
+  });
+
+  test('without a key, points people to email and sends nothing', async ({ page }) => {
+    let requests = 0;
+    await page.route(WEB3FORMS, async (route) => {
+      requests++;
+      await route.abort();
+    });
+    await page.goto('/');
+    await page.locator('#contact-form').evaluate((form: HTMLFormElement) => {
+      form.dataset.configured = 'false';
+      (form.querySelector('#contact-submit') as HTMLButtonElement).disabled = false;
+    });
+    await fillForm(page);
+    await page.getByRole('button', { name: 'Send message' }).click();
+
+    await expect(page.locator('#contact-status')).toHaveText(
+      'Our form is offline right now. Please email us directly instead.',
+    );
+    expect(requests).toBe(0);
+  });
+});
+
 test.describe('hero animation', () => {
   test('plays on landing and ends fully visible', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
