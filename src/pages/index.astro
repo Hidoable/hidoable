@@ -7,7 +7,8 @@ import Pinboard from '../components/illustrations/Pinboard.astro';
 import Envelope from '../components/illustrations/Envelope.astro';
 import SectionTrack from '../components/SectionTrack.astro';
 import AnimatedHeading from '../components/AnimatedHeading.astro';
-import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
+import ServiceList from '../components/ServiceList.astro';
+import { SITE, PROJECTS, PROCESS } from '../consts';
 ---
 
 <Base>
@@ -44,17 +45,7 @@ import { SITE, SERVICES, PROJECTS, PROCESS } from '../consts';
         </div>
         <PaperPlane />
       </div>
-      <div class="grid grid--2">
-        {SERVICES.map((s, i) => (
-          <article class="card reveal-fade" style={`--i: ${i}`}>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-            <ul>
-              {s.points.map((p) => <li>{p}</li>)}
-            </ul>
-          </article>
-        ))}
-      </div>
+      <ServiceList />
     </div>
   </section>
 

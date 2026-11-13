@@ -159,7 +159,7 @@ test.describe('section motion and structure', () => {
     await page.goto('/');
 
     const services = page.locator('#services');
-    const card = services.locator('.card').first();
+    const card = services.locator('.svc').first();
     await expect(services).not.toHaveClass(/section-reveal--play/);
     await expect(card).toHaveCSS('opacity', '0');
 
@@ -203,10 +203,10 @@ test.describe('section motion and structure', () => {
 
   test('tinted sections drop band borders but keep card accent bands', async ({ page }) => {
     await page.goto('/');
-    const services = page.locator('#services');
-    const card = services.locator('.card').first();
+    const work = page.locator('#work');
+    const card = work.locator('.card').first();
 
-    const sectionBorders = await services.evaluate((el) => {
+    const sectionBorders = await work.evaluate((el) => {
       const s = getComputedStyle(el);
       return { top: s.borderTopWidth, bottom: s.borderBottomWidth };
     });
@@ -218,6 +218,89 @@ test.describe('section motion and structure', () => {
     );
     expect(bandHeight).toBeGreaterThan(5);
     expect(bandHeight).toBeLessThan(8);
+  });
+});
+
+test.describe('services section', () => {
+  test('lists every service with personal and business uses', async ({ page }) => {
+    await page.goto('/');
+    const services = page.locator('#services');
+
+    for (const name of ['Websites', 'Blogs', 'Web apps', 'Mobile apps']) {
+      await expect(services.getByRole('heading', { level: 3, name, exact: true })).toBeVisible();
+    }
+    const rows = services.locator('.svc');
+    await expect(rows).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      await expect(rows.nth(i).locator('dt')).toHaveText(['Personal', 'Business']);
+    }
+    // Old two-card grid is gone.
+    await expect(services.locator('.card')).toHaveCount(0);
+  });
+
+  test('shows the medical portals note', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#services')).toContainText(
+      'don’t currently build portals that handle patient or medical records',
+    );
+  });
+
+  test('web app explainer opens and closes with the keyboard', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.locator('#services .explainer summary');
+    const explainer = page.locator('#services .explainer');
+    const body = explainer.locator('.explainer__body');
+
+    await expect(toggle).toHaveAccessibleName(
+      "What's the difference between a website and a web app?",
+    );
+    await expect(body).toBeHidden();
+
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(body).toBeVisible();
+    await expect(body).toContainText('A web app is something they log into and use');
+
+    await page.keyboard.press('Escape');
+    await expect(body).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    await page.keyboard.press('Space');
+    await expect(body).toBeVisible();
+    await page.locator('#services h2').click();
+    await expect(body).toBeHidden();
+  });
+
+  test('explainer closes when focus leaves it and Escape does not steal focus', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const toggle = page.locator('#services .explainer summary');
+    const body = page.locator('#services .explainer__body');
+
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(body).toBeVisible();
+
+    // Moving focus elsewhere closes it.
+    const name = page.getByLabel('Name');
+    await name.focus();
+    await expect(body).toBeHidden();
+
+    // Escape from another control leaves focus where it is.
+    await page.keyboard.press('Escape');
+    await expect(name).toBeFocused();
+  });
+
+  test('explainer fits on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    await page.locator('#services .explainer summary').click();
+    const box = await page.locator('#services .explainer__body').boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(375);
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(375);
   });
 });
 
