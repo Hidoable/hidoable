@@ -126,7 +126,7 @@ export const PROCESS: ProcessStep[] = [
   {
     when: 'Launch day',
     title: 'Go live!',
-    text: 'We put it online and make sure everything works.',
+    text: 'We put it online and make sure everything works. Hosting and domain fees aren’t included. Pay the providers directly, or have us handle it; we’ll just need those fees before we go live.',
     note: {
       title: 'Building a mobile app?',
       text: 'Apps go through App Store and Google Play review, and we handle the submission for you. Review usually takes a few days.',
