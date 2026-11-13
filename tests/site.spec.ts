@@ -171,6 +171,8 @@ test.describe('section motion and structure', () => {
       '#process .step',
       '#offer .offer__text',
       '#offer .punch',
+      '#pricing .eyebrow',
+      '#pricing .receipt',
       '#contact .section__head > p:not(.eyebrow)',
       '#contact form',
     ];
