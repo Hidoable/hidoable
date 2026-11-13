@@ -264,11 +264,8 @@ a:not([class]):hover {
   }
 }
 
-/* Section body content: same soft rise as the hero lead / CTAs. */
-.section-reveal {
-  --content-base: calc(var(--last-i, 4) * 70ms + 950ms);
-}
-
+/* Hero eyebrow, lead and CTAs: soft rise after the headline. Content in the
+   other sections is static; only their headings animate. */
 @keyframes content-fade {
   from {
     opacity: 0;
@@ -288,33 +285,7 @@ a:not([class]):hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html.js-enabled
-    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
-    .reveal-fade,
-  html.js-enabled
-    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
-    .section__intro
-    .illo,
-  html.js-enabled
-    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
-    .contact-layout
-    > .illo,
-  html.js-enabled
-    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
-    .contact-layout
-    > .reveal-fade {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  .section-reveal--instant .reveal-fade,
-  .section-reveal--instant .section__intro .illo,
-  .section-reveal--instant .contact-layout > .illo,
-  .section-reveal--instant .contact-layout > .reveal-fade,
-  .section-reveal--play .reveal-fade,
-  .section-reveal--play .section__intro .illo,
-  .section-reveal--play .contact-layout > .illo,
-  .section-reveal--play .contact-layout > .reveal-fade {
+  .section-reveal--instant .reveal-fade {
     opacity: 0;
     animation:
       content-fade 0.5s ease forwards,
@@ -329,17 +300,6 @@ a:not([class]):hover {
   }
   .section-reveal--instant .hero__cta.reveal-fade {
     animation-delay: 1.5s;
-  }
-
-  .section-reveal--play .eyebrow.reveal-fade {
-    animation-delay: 0ms;
-  }
-  .section-reveal--play .section__intro .illo,
-  .section-reveal--play .contact-layout > .illo {
-    animation-delay: var(--content-base);
-  }
-  .section-reveal--play .reveal-fade:not(.eyebrow) {
-    animation-delay: calc(var(--content-base) + var(--reveal-delay, 0ms) + var(--i, 0) * 100ms);
   }
 }
 

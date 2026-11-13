@@ -26,12 +26,12 @@ const spots = Array.from({ length: OFFER.spotsTotal }, (_, i) => i < OFFER.spots
       {
         open ? (
           <>
-            <p class="eyebrow reveal-fade">{OFFER.eyebrow}</p>
+            <p class="eyebrow">{OFFER.eyebrow}</p>
             <AnimatedHeading text={OFFER.heading} />
           </>
         ) : (
           <>
-            <p class="eyebrow reveal-fade">{OFFER.eyebrow}</p>
+            <p class="eyebrow">{OFFER.eyebrow}</p>
             <AnimatedHeading text={OFFER.closed.heading} />
           </>
         )
@@ -43,7 +43,7 @@ const spots = Array.from({ length: OFFER.spotsTotal }, (_, i) => i < OFFER.spots
   {
     open ? (
       <div class="offer" data-offer-body>
-        <div class="offer__text reveal-fade" style="--i: 0">
+        <div class="offer__text">
           <p class="offer__deal">
             <span class="hl">{OFFER.discount}% off</span>
           </p>
@@ -64,7 +64,7 @@ const spots = Array.from({ length: OFFER.spotsTotal }, (_, i) => i < OFFER.spots
           </ul>
         </div>
 
-        <div class="card punch reveal-fade" style="--i: 1" aria-hidden="true">
+        <div class="card punch" aria-hidden="true">
           <div class="punch__head">
             <span class="punch__brand">Doable</span>
             <span class="punch__title">Founding card</span>
@@ -90,8 +90,8 @@ const spots = Array.from({ length: OFFER.spotsTotal }, (_, i) => i < OFFER.spots
       </div>
     ) : (
       <div class="offer offer--closed" data-offer-body>
-        <p class="offer__lead reveal-fade">{OFFER.closed.text}</p>
-        <a class="btn reveal-fade" href="#contact">
+        <p class="offer__lead">{OFFER.closed.text}</p>
+        <a class="btn" href="#contact">
           {OFFER.closed.cta}
         </a>
       </div>

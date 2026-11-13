@@ -10,7 +10,7 @@ import { SERVICES, SERVICES_NOTE } from '../consts';
 <ol class="services">
   {
     SERVICES.map((s, i) => (
-      <li class="svc reveal-fade" style={`--i: ${i}`}>
+      <li class="svc">
         <span class="svc__num" aria-hidden="true">
           {String(i + 1).padStart(2, '0')}
         </span>
@@ -42,7 +42,7 @@ import { SERVICES, SERVICES_NOTE } from '../consts';
     ))
   }
 </ol>
-<p class="services__note reveal-fade" style={`--i: ${SERVICES.length}`}>
+<p class="services__note">
   <span class="services__note-mark" aria-hidden="true">!</span>
   {SERVICES_NOTE}
 </p>
@@ -87,12 +87,6 @@ import { SERVICES, SERVICES_NOTE } from '../consts';
     gap: 0.5rem 1rem;
     padding-block: 1.75rem;
     border-bottom: 1px solid var(--border);
-  }
-  /* Rows get their own stacking context from the reveal animation, so lift the
-     row with an open explainer above the rows after it. */
-  .svc:has(.explainer[open]) {
-    position: relative;
-    z-index: 2;
   }
   .svc:last-child {
     border-bottom: 1.5px solid var(--paper-line);
