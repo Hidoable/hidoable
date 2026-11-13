@@ -7,7 +7,22 @@ import { SITE, NAV } from '../consts';
 <header class="header">
   <div class="container header__inner">
     <a class="brand" href="/"><Logo />{SITE.name}</a>
-    <nav aria-label="Main">
+    <!-- Only shown on phones and small tablets, and only once the script below runs. -->
+    <button
+      type="button"
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-expanded="false"
+      aria-controls="main-nav"
+      aria-label="Menu"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path class="bar bar--top" d="M4 7h16"></path>
+        <path class="bar bar--mid" d="M4 12h16"></path>
+        <path class="bar bar--bottom" d="M4 17h16"></path>
+      </svg>
+    </button>
+    <nav aria-label="Main" id="main-nav">
       <ul>
         {NAV.map((item) => (
           <li><a href={item.href.startsWith('#') ? `/${item.href}` : item.href}>{item.label}</a></li>
@@ -17,6 +32,10 @@ import { SITE, NAV } from '../consts';
     <ThemeToggle />
   </div>
 </header>
+<!-- Runs before first paint so phones don't flash the no-JS layout. -->
+<script is:inline>
+  document.querySelector('.header').dataset.menu = 'closed';
+</script>
 
 <style>
   .header {
@@ -65,15 +84,166 @@ import { SITE, NAV } from '../consts';
   nav a:hover {
     color: var(--text);
   }
+  .menu-toggle {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: auto;
+    padding: 0;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .menu-toggle:hover {
+    border-color: var(--text);
+  }
+  .bar {
+    transform-origin: 12px 12px;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+  /* Bars fold into an X while the menu is open. */
+  .menu-toggle[aria-expanded='true'] .bar--top {
+    transform: translateY(5px) rotate(45deg);
+  }
+  .menu-toggle[aria-expanded='true'] .bar--mid {
+    opacity: 0;
+  }
+  .menu-toggle[aria-expanded='true'] .bar--bottom {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
   /* The full nav needs about 47rem on one line (brand, five links, toggle), so
      collapse below 50rem to leave headroom. Labels never wrap mid-link. */
   @media (max-width: 50rem) {
-    ul {
-      gap: 1rem;
+    /* Without JavaScript the links wrap onto a second row so they all stay reachable. */
+    .header:not([data-menu]) .header__inner {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: 4rem;
+      padding-block: 0.75rem;
     }
-    /* Keep the header uncluttered on phones and small tablets: hide all but Contact. */
-    li:not(:last-child) {
-      display: none;
+    .header:not([data-menu]) nav {
+      order: 3;
+      width: 100%;
+    }
+    .header:not([data-menu]) ul {
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+    }
+
+    /* With JavaScript: a menu button opens the links in a panel under the header. */
+    .header[data-menu] .menu-toggle {
+      display: inline-grid;
+    }
+    /* Match the theme button to the menu button so both are comfortable tap targets. */
+    .header :global(.theme-toggle) {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    .header[data-menu] nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 12px 24px -16px rgb(0 0 0 / 0.35);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-0.5rem);
+      transition:
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        visibility 0s linear 0.2s;
+    }
+    .header[data-menu='open'] nav {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        visibility 0s;
+    }
+    .header[data-menu] ul {
+      flex-direction: column;
+      gap: 0;
+      max-width: var(--max-width);
+      margin-inline: auto;
+      padding: 0.5rem var(--gutter) 1rem;
+    }
+    .header[data-menu] nav a {
+      display: flex;
+      align-items: center;
+      min-height: 3rem;
+      font-size: 1.05rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+    }
+    .header[data-menu] li:last-child a {
+      border-bottom: 0;
+    }
+    .header[data-menu] nav a:hover {
+      color: var(--accent-ink);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar,
+    .header[data-menu] nav,
+    .header[data-menu='open'] nav {
+      transition: none;
     }
   }
 </style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.header');
+  const button = document.getElementById('menu-toggle');
+  const nav = document.getElementById('main-nav');
+
+  if (header && button && nav) {
+    const mobile = window.matchMedia('(max-width: 50rem)');
+
+    const setOpen = (open: boolean) => {
+      header.dataset.menu = open ? 'open' : 'closed';
+      button.setAttribute('aria-expanded', String(open));
+    };
+
+    // The inline script already switched to the menu layout; sync aria-expanded too.
+    setOpen(false);
+
+    button.addEventListener('click', () => setOpen(header.dataset.menu !== 'open'));
+
+    // Picking a link takes you to its section, so the menu gets out of the way.
+    nav.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && header.dataset.menu === 'open') {
+        setOpen(false);
+        button.focus();
+      }
+    });
+
+    // Close when tapping or tabbing anywhere outside the header.
+    document.addEventListener('click', (event) => {
+      if (header.dataset.menu === 'open' && !header.contains(event.target as Node)) setOpen(false);
+    });
+    header.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && !header.contains(next)) setOpen(false);
+    });
+
+    // Growing past the breakpoint shows the full nav again; don't leave it "open".
+    mobile.addEventListener('change', () => setOpen(false));
+  }
+</script>

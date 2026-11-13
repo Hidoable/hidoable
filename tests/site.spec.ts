@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { OFFER, PRICING } from '../src/consts';
+import { NAV, OFFER, PRICING } from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
 const HEADLINE = "Got an idea? Let's make it doable.";
@@ -630,28 +630,33 @@ test.describe('layout and design', () => {
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     const links = page.locator('.header nav a');
+    const menuButton = page.getByRole('button', { name: 'Menu' });
     for (const width of [375, 667, 768, 801, 1024, 1280]) {
       await page.setViewportSize({ width, height: 700 });
       const layout = await page.evaluate(() => {
         const inner = document.querySelector('.header__inner')!;
-        const visible = [...document.querySelectorAll<HTMLElement>('.header nav a')].filter(
-          (a) => a.offsetParent !== null,
-        );
         return {
           overflow: inner.scrollWidth - inner.clientWidth,
           docWidth: document.documentElement.scrollWidth,
-          visible: visible.length,
-          tallest: Math.max(...visible.map((a) => a.getBoundingClientRect().height)),
+          tallest: Math.max(
+            ...[...document.querySelectorAll('.header nav a')].map(
+              (a) => a.getBoundingClientRect().height,
+            ),
+          ),
         };
       });
       expect(layout.overflow, `header overflow at ${width}px`).toBeLessThanOrEqual(0);
       expect(layout.docWidth, `page width at ${width}px`).toBeLessThanOrEqual(width);
-      // One line of text per link (no "What we / do" wrapping).
-      expect(layout.tallest, `link height at ${width}px`).toBeLessThan(30);
-      // Full nav from 801px up; only Contact below that.
-      expect(layout.visible, `visible links at ${width}px`).toBe(
-        width > 800 ? await links.count() : 1,
-      );
+      if (width > 800) {
+        // Full nav on one line from 801px up (no "What we / do" wrapping), no menu button.
+        await expect(menuButton, `menu button at ${width}px`).toBeHidden();
+        for (const link of await links.all()) await expect(link).toBeVisible();
+        expect(layout.tallest, `link height at ${width}px`).toBeLessThan(30);
+      } else {
+        // Below that, the links sit behind the menu button until it's opened.
+        await expect(menuButton, `menu button at ${width}px`).toBeVisible();
+        for (const link of await links.all()) await expect(link).toBeHidden();
+      }
     }
   });
 
@@ -707,5 +712,80 @@ test.describe('layout and design', () => {
     for (const { sel, radius } of radii) {
       expect(radius, `border-radius of ${sel}`).toBe('0px');
     }
+  });
+});
+
+test.describe('mobile menu', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+  });
+
+  test('opens every nav link and goes to the section picked', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Menu' });
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(button).toHaveAttribute('aria-controls', 'main-nav');
+
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    for (const item of NAV) {
+      const link = nav.getByRole('link', { name: item.label });
+      await expect(link).toBeVisible();
+      // Comfortable tap targets.
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(375);
+
+    await nav.getByRole('link', { name: 'Pricing' }).click();
+    await expect(page).toHaveURL(/#pricing$/);
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(nav.getByRole('link', { name: 'Pricing' })).toBeHidden();
+    await expect(page.locator('#pricing')).toBeInViewport();
+  });
+
+  test('closes with Escape and returns focus to the button', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Menu' });
+    await button.click();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: NAV[0].label })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(button).toBeFocused();
+  });
+
+  test('closes when tapping outside the header', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Menu' });
+    await button.click();
+    await page.mouse.click(180, 700);
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('shows the full nav again when the window gets wider', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Menu' });
+    await button.click();
+    await page.setViewportSize({ width: 1280, height: 812 });
+    await expect(button).toBeHidden();
+    await expect(page.locator('#menu-toggle')).toHaveAttribute('aria-expanded', 'false');
+    for (const item of NAV) {
+      await expect(page.locator('.header nav').getByRole('link', { name: item.label })).toBeVisible();
+    }
+  });
+});
+
+test.describe('mobile menu without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('still shows every nav link on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    await expect(page.locator('.menu-toggle')).toBeHidden();
+    for (const item of NAV) {
+      await expect(page.locator('.header nav').getByRole('link', { name: item.label })).toBeVisible();
+    }
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(375);
   });
 });
