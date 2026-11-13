@@ -14,6 +14,7 @@ export const NAV = [
   { href: '#services', label: 'What we do' },
   { href: '#process', label: 'How we work' },
   { href: '#offer', label: 'Founding offer' },
+  { href: '#pricing', label: 'Pricing' },
   { href: '#contact', label: 'Contact' },
 ];
 
@@ -135,6 +136,65 @@ export const PROCESS: ProcessStep[] = [
   {
     when: 'From then on',
     title: 'After launch, your call',
-    text: 'Keep us on to look after it, or take our quick 30-minute training and update it yourself.',
+    text: 'Keep us on to look after it, or, for websites and blogs, take our 30-minute training ($50, one time) and update it yourself.',
   },
 ];
+
+// Pricing menu. Prices in whole US dollars. Template prices are "from",
+// custom prices are a typical range; the founding discount (OFFER) is applied
+// on top while the offer is open (see PricingMenu.astro).
+export type PriceLine = { name: string; from?: number; min?: number; max?: number };
+
+export const PRICING = {
+  eyebrow: 'Pricing',
+  heading: 'What it costs',
+  templates: {
+    title: 'Templates',
+    time: 'About 1–2 weeks',
+    items: [
+      { name: 'Website', from: 500 },
+      { name: 'Blog', from: 800 },
+      { name: 'Web app', from: 3500 },
+      { name: 'Mobile app', from: 5000 },
+    ] as PriceLine[],
+  },
+  custom: {
+    title: 'Custom',
+    time: 'Usually 4–8 weeks',
+    items: [
+      { name: 'Website', min: 1500, max: 5000 },
+      { name: 'Blog', min: 2000, max: 5000 },
+      { name: 'Web app', min: 6000, max: 20000 },
+      { name: 'Mobile app', min: 8000, max: 25000 },
+    ] as PriceLine[],
+  },
+  care: {
+    title: 'Care plans',
+    time: 'Optional, after launch',
+    plans: [
+      {
+        name: 'Websites & blogs',
+        price: 39,
+        text: 'Updates, backups, uptime and security checks, and up to 30 minutes of small edits a month.',
+      },
+      {
+        name: 'Web & mobile apps',
+        price: 99,
+        text: 'Dependency and OS updates, App Store and Google Play compliance updates, monitoring, and up to 1 hour of fixes a month.',
+      },
+    ],
+    diy: {
+      name: '30-minute CMS training',
+      price: 50,
+      unit: 'one time',
+      text: 'Prefer to do it yourself? Every website and blog comes with an easy editor, and a one-time 30-minute training shows you how to use it.',
+    },
+  },
+  foundingCustomNote: `Founding clients get ${OFFER.discount}% off custom builds too.`,
+  notes: [
+    'Template builds include up to 5 pages (or core screens) and 2 rounds of revisions.',
+    'Your final price is confirmed in a written quote after our first call.',
+    'Work beyond a care plan’s included time is billed separately.',
+    'Prices don’t include hosting, domain or app store fees (Apple charges $99/year for a developer account, Google Play a one-time $25).',
+  ],
+};
