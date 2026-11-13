@@ -42,7 +42,7 @@ import { SITE, PRICING } from '../consts';
     <div class="container">
       <div class="section__intro">
         <div class="section__head">
-          <p class="eyebrow reveal-fade">What we do</p>
+          <p class="eyebrow">What we do</p>
           <AnimatedHeading text="What we can build for you" />
         </div>
         <PaperPlane />
@@ -58,7 +58,7 @@ import { SITE, PRICING } from '../consts';
     <div class="container">
       <div class="section__intro section__intro--flip">
         <div class="section__head">
-          <p class="eyebrow reveal-fade">How we work</p>
+          <p class="eyebrow">How we work</p>
           <AnimatedHeading text="What working with us looks like" />
         </div>
         <SketchToScreen />
@@ -97,16 +97,14 @@ import { SITE, PRICING } from '../consts';
       {/* Envelope on the left; heading and form stacked on the right (desktop). */}
       <div class="contact-layout">
         <div class="section__head">
-          <p class="eyebrow reveal-fade">Contact</p>
+          <p class="eyebrow">Contact</p>
           <AnimatedHeading text="Tell us about your project" />
-          <p class="reveal-fade">
+          <p>
             Or email us directly at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
           </p>
         </div>
         <Envelope />
-        <div class="reveal-fade" style="--i: 2">
-          <ContactForm />
-        </div>
+        <ContactForm />
       </div>
     </div>
   </section>

@@ -9,7 +9,7 @@ import { PROCESS } from '../consts';
 <ol class="timeline">
   {
     PROCESS.map((step, i) => (
-      <li class="step reveal-fade" style={`--i: ${i}`}>
+      <li class="step">
         <p class="step__when">{step.when}</p>
         <span class="step__marker" aria-hidden="true">
           {i + 1}

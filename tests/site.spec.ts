@@ -158,21 +158,57 @@ test.describe('section motion and structure', () => {
     await expect(sectionHeadings).toHaveCount(5);
   });
 
-  test('scroll reveal plays section content after the headline', async ({ page }) => {
+  test('section content is static; only the headings animate in view', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
 
-    const services = page.locator('#services');
-    const card = services.locator('.svc').first();
-    await expect(services).not.toHaveClass(/section-reveal--play/);
-    await expect(card).toHaveCSS('opacity', '0');
+    const content = [
+      '#services .eyebrow',
+      '#services .svc',
+      '#services .services__note',
+      '#services .illo',
+      '#process .step',
+      '#offer .offer__text',
+      '#offer .punch',
+      '#contact .section__head > p:not(.eyebrow)',
+      '#contact form',
+    ];
+    const contentState = () =>
+      page.evaluate(
+        (sels) =>
+          sels.map((sel) => {
+            const el = document.querySelector(sel)!;
+            return {
+              sel,
+              opacity: getComputedStyle(el).opacity,
+              transform: getComputedStyle(el).transform,
+              animations: el.getAnimations().length,
+            };
+          }),
+        content,
+      );
+    const visible = (sel: string) => ({ sel, opacity: '1', transform: 'none', animations: 0 });
 
+    // Before scrolling: content is already fully shown, while the heading is
+    // still waiting for its turn.
+    const services = page.locator('#services');
+    await expect(services).not.toHaveClass(/section-reveal--play/);
+    expect(await contentState()).toEqual(content.map(visible));
+    await expect(services.locator('h2 .w').first()).toHaveCSS('opacity', '0');
+
+    // In view: the heading plays, the content still doesn't move.
     await services.scrollIntoViewIfNeeded();
     await expect(services).toHaveClass(/section-reveal--play/);
+    const names = await services.evaluate((el) =>
+      el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName),
+    );
+    expect(names).toContain('headline-rise');
+    expect(names).not.toContain('content-fade');
 
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
-    await expect(card).toHaveCSS('opacity', '1');
+    await expect(services.locator('h2 .w').first()).toHaveCSS('opacity', '1');
+    expect(await contentState()).toEqual(content.map(visible));
   });
 
   test('section tracks show on desktop and hide on mobile', async ({ page }) => {
@@ -279,6 +315,32 @@ test.describe('services section', () => {
     // Escape from another control leaves focus where it is.
     await page.keyboard.press('Escape');
     await expect(name).toBeFocused();
+  });
+
+  test('open explainer is not covered by other content', async ({ page }) => {
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await page.locator('#services .explainer summary').click();
+      const body = page.locator('#services .explainer__body');
+      await expect(body).toBeVisible();
+      await body.scrollIntoViewIfNeeded();
+
+      // Whatever is on top at the explainer's corners and centre must be the
+      // explainer itself.
+      const covered = await body.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const points = [
+          [r.left + 4, r.top + 4],
+          [r.right - 4, r.top + 4],
+          [r.left + r.width / 2, r.top + r.height / 2],
+          [r.left + 4, r.bottom - 4],
+          [r.right - 4, r.bottom - 4],
+        ];
+        return points.filter(([x, y]) => !el.contains(document.elementFromPoint(x, y)));
+      });
+      expect(covered, `covered points at ${width}px`).toEqual([]);
+    }
   });
 
   test('explainer fits on a phone', async ({ page }) => {
