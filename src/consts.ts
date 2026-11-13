@@ -13,7 +13,7 @@ export const SITE = {
 export const NAV = [
   { href: '#services', label: 'What we do' },
   { href: '#process', label: 'How we work' },
-  { href: '#work', label: 'Our projects' },
+  { href: '#offer', label: 'Founding offer' },
   { href: '#contact', label: 'Contact' },
 ];
 
@@ -62,26 +62,32 @@ export const SERVICES: Service[] = [
 export const SERVICES_NOTE =
   'We don’t currently build portals that handle patient or medical records.';
 
-export const PROJECTS = [
-  {
-    title: 'Project one',
-    tag: 'Website',
-    text: 'One or two sentences on the problem, what you built, and the result.',
-    href: '#',
+// Founding clients offer: the first ten projects get 20% off. Update
+// `spotsTaken` by hand whenever a spot is claimed (signed agreement + deposit).
+// The offer hides itself once all spots are taken or after `endsOn` (see
+// src/lib/offer.ts), both at build time and in the browser.
+export const OFFER = {
+  spotsTotal: 10,
+  spotsTaken: 0,
+  discount: 20,
+  endsOn: '2027-01-31', // last day of the offer (inclusive), YYYY-MM-DD
+  endsOnLabel: 'January 31, 2027',
+  eyebrow: 'Founding clients',
+  heading: 'Be one of our first ten',
+  text: 'We’re new, and we’d love to build our portfolio with you. Our first ten projects get 20% off the final price.',
+  cta: 'Claim a spot',
+  finePrint: [
+    'Offer ends January 31, 2027, or when all ten spots are claimed, whichever comes first.',
+    'A spot is claimed with a signed agreement and deposit.',
+    '20% off the final price of template and custom builds. Ongoing maintenance isn’t included.',
+  ],
+  // Shown instead once the offer has ended.
+  closed: {
+    heading: 'Thanks for joining us early',
+    text: 'Our founding offer has ended. Got an idea? We’d still love to hear it.',
+    cta: 'Start a project',
   },
-  {
-    title: 'Project two',
-    tag: 'Mobile app',
-    text: 'One or two sentences on the problem, what you built, and the result.',
-    href: '#',
-  },
-  {
-    title: 'Project three',
-    tag: 'Website',
-    text: 'One or two sentences on the problem, what you built, and the result.',
-    href: '#',
-  },
-];
+};
 
 // "What working with us looks like": a timeline. `when` is the friendly time
 // cue; `paths` shows a choice (template vs custom); `note` is extra info.
