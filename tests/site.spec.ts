@@ -562,6 +562,35 @@ test.describe('light and dark themes', () => {
 });
 
 test.describe('layout and design', () => {
+  test('header nav stays on one line and never overflows', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const links = page.locator('.header nav a');
+    for (const width of [375, 667, 768, 801, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 700 });
+      const layout = await page.evaluate(() => {
+        const inner = document.querySelector('.header__inner')!;
+        const visible = [...document.querySelectorAll<HTMLElement>('.header nav a')].filter(
+          (a) => a.offsetParent !== null,
+        );
+        return {
+          overflow: inner.scrollWidth - inner.clientWidth,
+          docWidth: document.documentElement.scrollWidth,
+          visible: visible.length,
+          tallest: Math.max(...visible.map((a) => a.getBoundingClientRect().height)),
+        };
+      });
+      expect(layout.overflow, `header overflow at ${width}px`).toBeLessThanOrEqual(0);
+      expect(layout.docWidth, `page width at ${width}px`).toBeLessThanOrEqual(width);
+      // One line of text per link (no "What we / do" wrapping).
+      expect(layout.tallest, `link height at ${width}px`).toBeLessThan(30);
+      // Full nav from 801px up; only Contact below that.
+      expect(layout.visible, `visible links at ${width}px`).toBe(
+        width > 800 ? await links.count() : 1,
+      );
+    }
+  });
+
   test('section illustrations render, are decorative, and fit on a phone', async ({ page }) => {
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 900 });

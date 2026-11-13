@@ -60,15 +60,18 @@ import { SITE, NAV } from '../consts';
     text-decoration: none;
     color: var(--text-muted);
     font-size: 0.95rem;
+    white-space: nowrap;
   }
   nav a:hover {
     color: var(--text);
   }
-  @media (max-width: 40rem) {
+  /* The full nav needs about 47rem on one line (brand, five links, toggle), so
+     collapse below 50rem to leave headroom. Labels never wrap mid-link. */
+  @media (max-width: 50rem) {
     ul {
       gap: 1rem;
     }
-    /* Keep the header uncluttered on phones: hide all but Contact. */
+    /* Keep the header uncluttered on phones and small tablets: hide all but Contact. */
     li:not(:last-child) {
       display: none;
     }
