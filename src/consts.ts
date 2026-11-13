@@ -17,18 +17,50 @@ export const NAV = [
   { href: '#contact', label: 'Contact' },
 ];
 
-export const SERVICES = [
+// What we build, and what each one looks like for personal and business clients.
+// `explainer` adds a "?" toggle next to the title.
+export type Service = {
+  title: string;
+  text: string;
+  personal: string;
+  business: string;
+  explainer?: { label: string; text: string };
+};
+
+export const SERVICES: Service[] = [
   {
     title: 'Websites',
-    text: 'Fast, accessible business sites and landing pages. Built with modern tooling, shipped with near-perfect performance scores.',
-    points: ['Marketing & portfolio sites', 'Performance & SEO', 'CMS integration'],
+    text: 'A fast, good-looking home on the web that people can find and enjoy reading.',
+    personal: 'A portfolio, résumé or a page for your project.',
+    business: 'Landing pages and marketing sites that bring in customers.',
+  },
+  {
+    title: 'Blogs',
+    text: 'A place to publish your writing that you can easily update yourself.',
+    personal: 'Share your writing, travels or a hobby.',
+    business: 'News, guides and updates that help customers find you.',
+  },
+  {
+    title: 'Web apps',
+    text: 'Something people log into and use, right in their browser.',
+    personal: 'The tool, tracker or side project you keep thinking about.',
+    business: 'A customer portal for bookings, payments and accounts.',
+    explainer: {
+      label: "What's the difference between a website and a web app?",
+      text: 'A website is something people visit and read. A web app is something they log into and use, like booking, paying or checking their account.',
+    },
   },
   {
     title: 'Mobile apps',
-    text: 'Simple, focused mobile apps for iOS and Android, from first prototype to store release.',
-    points: ['Cross-platform builds', 'API integration', 'App store submission'],
+    text: 'Focused apps for iOS and Android, from first prototype to store release.',
+    personal: 'Your app idea, made real.',
+    business: 'A customer portal in your customers’ pocket, or your own custom app idea.',
   },
 ];
+
+// Shown under the services list.
+export const SERVICES_NOTE =
+  'We don’t currently build portals that handle patient or medical records.';
 
 export const PROJECTS = [
   {
