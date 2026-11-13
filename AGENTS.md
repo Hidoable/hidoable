@@ -6,7 +6,7 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 
 - **Doable** (hidoable.com): single-page freelance studio site. Repo: `TheSoulPad/hidoable`.
 - **Stack:** Astro (static output), no UI framework, plain CSS. Node version is pinned in `.nvmrc` (use `fnm use` / `nvm use`).
-- **Where things live:** copy in `src/consts.ts`; design tokens (colors, spacing) as CSS variables at the top of `src/styles/global.css`; layout in `src/layouts/Base.astro`.
+- **Where things live:** copy in `src/consts.ts`; environment variables in a local `.env` (template: `.env.example`, schema in `astro.config.mjs`); design tokens (colors, spacing) as CSS variables at the top of `src/styles/global.css`; layout in `src/layouts/Base.astro`.
 - **Work is tracked in GitHub issues** with labels: `setup`, `design`, `content`, `feature`, `seo`, `performance`, `accessibility`, `deploy`.
 
 ## Golden rules
@@ -16,7 +16,7 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 3. **Ask before anything outward-facing:** pushing a branch, opening, merging or closing a PR, creating, editing or closing issues, creating labels or releases, changing repo settings.
 4. **Never push a branch with failing lint or tests.** Run `npm run lint`, `npm run check`, and `npm test` locally first; fix failures (or add the tests your change needs) before `git push`. If checks cannot be run in your environment, say so and do not push until the owner confirms.
 5. **Never bypass checks:** no `--no-verify`, no skipping hooks, no disabling CI to get green.
-6. **Never commit secrets** (`.env`, API tokens, credentials). If one is committed by accident, stop and tell the owner; rotating the secret matters more than removing it from history.
+6. **Never commit secrets** (`.env`, API tokens, credentials). If one is committed by accident, stop and tell the owner; rotating the secret matters more than removing it from history. See [Security](#security).
 7. **Don't revert or overwrite changes you didn't make.** If the working tree has unexpected edits, ask before touching them.
 8. **Every new branch and every PR starts from the latest `main`.** Never branch from, or open a PR against, another feature branch unless the owner specifically asks for it.
 9. **Keep `main`'s history clean: rebase, then squash and merge.** Never merge `main` into a branch, and never create a merge commit on `main`. The repo only allows squash merges.
@@ -113,3 +113,30 @@ Every PR lands on `main` as **one squashed commit**, with no merge commits. GitH
 - Add or upgrade dependencies on their own branch (e.g. `chore/upgrade-astro`), with a note on why.
 - Don't run `npm audit fix --force` without reviewing what it changes: it can do major-version upgrades.
 - After any dependency change: `npm ci && npm run build` must pass on the `.nvmrc` Node version.
+
+## Security
+
+### Secrets and environment variables
+
+- **Config values never go in source.** Keys, tokens and IDs live in environment variables, declared in the `env.schema` of `astro.config.mjs` (typed and validated at build time) and read with `astro:env`.
+- **Locally:** put values in `.env` at the repo root. `.env` is gitignored; never commit it, and never force-add it. Each worktree needs its own copy.
+- **Template:** keep `.env.example` committed and up to date, with every variable listed and **all values blank**, plus a comment on what each is for and where to get it.
+- **Production and previews:** values are set by the owner in the Netlify site settings (Site configuration > Environment variables). Agents don't change hosting settings; tell the owner which variable is needed.
+- **Public vs secret:** only values that are safe for anyone to see may use the `PUBLIC_` prefix or `context: 'client'`, because they end up in the shipped HTML/JS. Anything truly secret must be `context: 'server'` and `access: 'secret'`. A static site can't keep server secrets, so a feature that needs one needs a serverless function, not client code.
+- **Make variables optional where possible** so CI and forks build without them, and make the feature degrade gracefully (e.g. the contact form falls back to email when `PUBLIC_WEB3FORMS_KEY` is missing). If a variable is required, CI needs it as a GitHub Actions secret, added by the owner.
+
+### Handling secrets as an agent
+
+- **Never repeat a secret's value** in chat replies, commit messages, PR or issue text, code comments, test names or logs. Refer to it by variable name.
+- **Write secret values only to `.env`,** without echoing them to the terminal, and confirm with `git check-ignore .env` that it's ignored.
+- **Before every commit,** check `git diff --staged` for anything that looks like a key or token (long random strings, UUIDs, `sk_`, `ghp_`, `-----BEGIN`). If you find one, unstage it and tell the owner.
+- **If a secret leaks** (committed, pushed, pasted into an issue, shown in a screenshot), tell the owner straight away so they can rotate it. Don't try to quietly rewrite history.
+- **Never put personal data or secrets in URLs or query strings,** including links, redirects and form pre-fills.
+
+### Third parties and supply chain
+
+- **Use only trusted, pinned dependencies.** Install from npm, commit `package-lock.json`, and use `npm ci` in CI. Review new dependencies (maintainers, downloads, what they need) before adding them.
+- **Avoid third-party scripts from CDNs.** If one is unavoidable, pin the exact version and add Subresource Integrity (`integrity`, `crossorigin`).
+- **Keep GitHub Actions on least privilege** (`permissions: contents: read` unless a job needs more) and pin actions to a major version or SHA.
+- **Forms and APIs:** keep spam protection on (honeypot, plus captcha if abuse appears), and restrict API keys to our domains in the provider's dashboard where it's offered.
+

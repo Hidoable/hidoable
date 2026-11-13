@@ -6,8 +6,8 @@ export const SITE = {
   description:
     'Indie software studio building websites and mobile apps quickly, without the agency price tag or endless meetings. Got an idea? Let’s make it doable.',
   email: 'hello@hidoable.com',
-  // Get a free key at https://web3forms.com and paste it here (it is safe to expose).
-  web3formsKey: 'YOUR_WEB3FORMS_ACCESS_KEY',
+  // The Web3Forms access key is not stored here: set PUBLIC_WEB3FORMS_KEY in
+  // .env (see .env.example and astro.config.mjs).
 };
 
 export const NAV = [

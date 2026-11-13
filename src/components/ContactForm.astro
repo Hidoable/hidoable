@@ -1,9 +1,19 @@
 ---
-import { SITE } from '../consts';
+import { PUBLIC_WEB3FORMS_KEY } from 'astro:env/client';
+
+// Without a key (CI, local builds with no .env) the form still renders, but the
+// script skips the request and points people to email instead.
+const accessKey = PUBLIC_WEB3FORMS_KEY ?? '';
 ---
 
-<form class="form" id="contact-form" action="https://api.web3forms.com/submit" method="POST">
-  <input type="hidden" name="access_key" value={SITE.web3formsKey} />
+<form
+  class="form"
+  id="contact-form"
+  action="https://api.web3forms.com/submit"
+  method="POST"
+  data-configured={accessKey ? 'true' : 'false'}
+>
+  <input type="hidden" name="access_key" value={accessKey} />
   <input type="hidden" name="subject" value="New enquiry from the website" />
   <!-- Honeypot: real users never see or fill this. -->
   <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" />
@@ -94,6 +104,10 @@ import { SITE } from '../consts';
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!status || !submit) return;
+    if (form.dataset.configured !== 'true') {
+      status.textContent = 'Our form is offline right now. Please email us directly instead.';
+      return;
+    }
     submit.disabled = true;
     status.textContent = 'Sending…';
     try {

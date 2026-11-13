@@ -32,7 +32,9 @@ CI runs lint, type-check and the tests on every pull request.
   remembers their choice. Theme is applied by an inline script in `src/layouts/Base.astro`
   before first paint, so there is no flash.
 - **Contact form:** uses [Web3Forms](https://web3forms.com) (free, no backend). Paste your
-  access key into `SITE.web3formsKey` in `src/consts.ts`.
+  access key into `PUBLIC_WEB3FORMS_KEY` in a local `.env` file (copy
+  `.env.example`; never commit `.env`). In production, set it in the Netlify
+  site settings under Environment variables.
 - **Domain:** set `site` in `astro.config.mjs` before deploying.
 
 ## Deploy
