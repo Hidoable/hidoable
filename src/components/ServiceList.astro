@@ -48,15 +48,22 @@ import { SERVICES, SERVICES_NOTE } from '../consts';
 </p>
 
 <script>
-  // Close an open explainer with Escape (returning focus to its "?") or by
-  // clicking anywhere outside it.
+  // Close an open explainer when focus leaves it, with Escape, or by clicking
+  // anywhere outside it. Escape only returns focus to the "?" when focus was
+  // inside the explainer, so it never pulls focus from elsewhere on the page.
   const explainers = [...document.querySelectorAll<HTMLDetailsElement>('.explainer')];
+  for (const d of explainers) {
+    d.addEventListener('focusout', (e) => {
+      if (!d.contains(e.relatedTarget as Node | null)) d.open = false;
+    });
+  }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     for (const d of explainers) {
       if (!d.open) continue;
+      const hadFocus = d.contains(document.activeElement);
       d.open = false;
-      d.querySelector('summary')?.focus();
+      if (hadFocus) d.querySelector('summary')?.focus();
     }
   });
   document.addEventListener('click', (e) => {

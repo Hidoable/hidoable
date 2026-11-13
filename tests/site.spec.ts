@@ -271,6 +271,27 @@ test.describe('services section', () => {
     await expect(body).toBeHidden();
   });
 
+  test('explainer closes when focus leaves it and Escape does not steal focus', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const toggle = page.locator('#services .explainer summary');
+    const body = page.locator('#services .explainer__body');
+
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(body).toBeVisible();
+
+    // Moving focus elsewhere closes it.
+    const name = page.getByLabel('Name');
+    await name.focus();
+    await expect(body).toBeHidden();
+
+    // Escape from another control leaves focus where it is.
+    await page.keyboard.press('Escape');
+    await expect(name).toBeFocused();
+  });
+
   test('explainer fits on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
