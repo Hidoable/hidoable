@@ -140,7 +140,7 @@ test.describe('section motion and structure', () => {
       page.getByRole('heading', { level: 2, name: 'What we can build for you' }),
     ).toBeVisible();
     await expect(
-      page.getByRole('heading', { level: 2, name: 'From sketch to launch' }),
+      page.getByRole('heading', { level: 2, name: 'What working with us looks like' }),
     ).toBeVisible();
     await expect(
       page.getByRole('heading', { level: 2, name: "Ideas we've made doable" }),
@@ -301,6 +301,61 @@ test.describe('services section', () => {
     expect(box!.x + box!.width).toBeLessThanOrEqual(375);
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(375);
+  });
+});
+
+test.describe('process timeline', () => {
+  test('shows four steps with friendly time cues', async ({ page }) => {
+    await page.goto('/');
+    const steps = page.locator('#process .timeline > li');
+    await expect(steps).toHaveCount(4);
+    await expect(steps.locator('.step__when')).toHaveText([
+      'Day one',
+      'The weeks after',
+      'Launch day',
+      'From then on',
+    ]);
+    await expect(steps.locator('h3')).toHaveText([
+      'Let’s talk',
+      'The fun part',
+      'Go live!',
+      'After launch, your call',
+    ]);
+    // The old card grid is gone.
+    await expect(page.locator('#process .card')).toHaveCount(0);
+  });
+
+  test('offers template and custom paths with timeframes', async ({ page }) => {
+    await page.goto('/');
+    const paths = page.locator('#process .path');
+    await expect(paths).toHaveCount(2);
+    await expect(paths.nth(0)).toContainText('Start from a template');
+    await expect(paths.nth(0)).toContainText('About 1–2 weeks');
+    await expect(paths.nth(1)).toContainText('Go custom');
+    await expect(paths.nth(1)).toContainText('Usually 4–8 weeks');
+  });
+
+  test('explains app store submission on launch', async ({ page }) => {
+    await page.goto('/');
+    const note = page.getByRole('complementary', { name: 'Building a mobile app?' });
+    await expect(note).toBeVisible();
+    await expect(note).toContainText('App Store and Google Play review');
+  });
+
+  test('timeline fits on a phone with the line beside the markers', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(375);
+
+    const first = page.locator('#process .timeline > li').first();
+    const marker = await first.locator('.step__marker').boundingBox();
+    const line = await first.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left + parseFloat(getComputedStyle(el, '::before').left);
+    });
+    // The dashed line runs through the middle of the marker.
+    expect(Math.abs(line - (marker!.x + marker!.width / 2))).toBeLessThan(3);
   });
 });
 

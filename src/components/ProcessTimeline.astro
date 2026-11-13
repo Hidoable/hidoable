@@ -1,0 +1,169 @@
+---
+// "What working with us looks like": a vertical timeline. Each step has a
+// friendly time cue, a numbered marker on a dashed paper-style line, and its
+// text. Step 2 forks into template / custom paths; step 3 has an app note.
+// Desktop: cue | marker | content. Phones: marker | cue + content.
+import { PROCESS } from '../consts';
+---
+
+<ol class="timeline">
+  {
+    PROCESS.map((step, i) => (
+      <li class="step reveal-fade" style={`--i: ${i}`}>
+        <p class="step__when">{step.when}</p>
+        <span class="step__marker" aria-hidden="true">
+          {i + 1}
+        </span>
+        <div class="step__body">
+          <h3>{step.title}</h3>
+          <p class="step__text">{step.text}</p>
+          {step.paths && (
+            <ul class="paths">
+              {step.paths.map((path) => (
+                <li class="path">
+                  <span class="tag">{path.time}</span>
+                  <h4>{path.title}</h4>
+                  <p>{path.text}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {step.note && (
+            <aside class="step__note" aria-label={step.note.title}>
+              <p>
+                <strong>{step.note.title}</strong> {step.note.text}
+              </p>
+            </aside>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    --marker: 2.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 52rem;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: var(--marker) minmax(0, 1fr);
+    grid-template-areas:
+      'marker when'
+      'marker body';
+    column-gap: 1.25rem;
+    position: relative;
+    padding-bottom: 2.5rem;
+  }
+  .step:last-child {
+    padding-bottom: 0;
+  }
+  /* Dashed line from this marker down to the next one. */
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: var(--marker);
+    bottom: 0;
+    left: calc(var(--marker) / 2 - 1px);
+    border-left: 2px dashed var(--text-muted);
+  }
+
+  .step__when {
+    grid-area: when;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-ink);
+    padding-top: 0.45rem;
+    margin-bottom: 0.35rem;
+  }
+  .step__marker {
+    grid-area: marker;
+    display: grid;
+    place-items: center;
+    width: var(--marker);
+    height: var(--marker);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border: 1.5px solid var(--paper-line);
+    box-shadow: 3px 3px 0 var(--paper-line);
+  }
+  .step__body {
+    grid-area: body;
+  }
+
+  @media (min-width: 48rem) {
+    .step {
+      grid-template-columns: 10rem var(--marker) minmax(0, 1fr);
+      grid-template-areas: 'when marker body';
+      column-gap: 1.5rem;
+    }
+    .step:not(:last-child)::before {
+      left: calc(10rem + 1.5rem + var(--marker) / 2 - 1px);
+    }
+    .step__when {
+      text-align: right;
+      margin-bottom: 0;
+    }
+  }
+
+  .step h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 3vw, 1.75rem);
+    letter-spacing: -0.03em;
+    padding-top: 0.15rem;
+  }
+  .step__text {
+    margin-top: 0.4rem;
+    color: var(--text-muted);
+  }
+
+  /* Template / custom fork */
+  .paths {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .path {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1rem 1.1rem;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--paper-line);
+    box-shadow: 4px 4px 0 var(--paper-line);
+    margin: 0 4px 4px 0;
+  }
+  .path h4 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  .path p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  .step__note {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--bg-subtle);
+    border-left: 4px solid var(--accent);
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+  .step__note strong {
+    color: var(--text);
+  }
+</style>

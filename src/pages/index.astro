@@ -8,7 +8,8 @@ import Envelope from '../components/illustrations/Envelope.astro';
 import SectionTrack from '../components/SectionTrack.astro';
 import AnimatedHeading from '../components/AnimatedHeading.astro';
 import ServiceList from '../components/ServiceList.astro';
-import { SITE, PROJECTS, PROCESS } from '../consts';
+import ProcessTimeline from '../components/ProcessTimeline.astro';
+import { SITE, PROJECTS } from '../consts';
 ---
 
 <Base>
@@ -57,19 +58,11 @@ import { SITE, PROJECTS, PROCESS } from '../consts';
       <div class="section__intro section__intro--flip">
         <div class="section__head">
           <p class="eyebrow reveal-fade">How we work</p>
-          <AnimatedHeading text="From sketch to launch" />
+          <AnimatedHeading text="What working with us looks like" />
         </div>
         <SketchToScreen />
       </div>
-      <ol class="grid grid--4 steps">
-        {PROCESS.map((step, i) => (
-          <li class="card reveal-fade" style={`--i: ${i}`}>
-            <span class="step-num">0{i + 1}</span>
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
-          </li>
-        ))}
-      </ol>
+      <ProcessTimeline />
     </div>
   </section>
 
@@ -148,16 +141,6 @@ import { SITE, PROJECTS, PROCESS } from '../consts';
     border-color: var(--accent);
     transform: translate(-2px, -2px);
     box-shadow: 6px 6px 0 var(--accent);
-  }
-  .steps {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .step-num {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    color: var(--accent-2-ink);
   }
   @media (prefers-reduced-motion: reduce) {
     .card--link {
