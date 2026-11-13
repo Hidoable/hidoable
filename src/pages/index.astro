@@ -3,13 +3,13 @@ import Base from '../layouts/Base.astro';
 import ContactForm from '../components/ContactForm.astro';
 import PaperPlane from '../components/illustrations/PaperPlane.astro';
 import SketchToScreen from '../components/illustrations/SketchToScreen.astro';
-import Pinboard from '../components/illustrations/Pinboard.astro';
 import Envelope from '../components/illustrations/Envelope.astro';
 import SectionTrack from '../components/SectionTrack.astro';
 import AnimatedHeading from '../components/AnimatedHeading.astro';
 import ServiceList from '../components/ServiceList.astro';
 import ProcessTimeline from '../components/ProcessTimeline.astro';
-import { SITE, PROJECTS } from '../consts';
+import FoundingOffer from '../components/FoundingOffer.astro';
+import { SITE } from '../consts';
 ---
 
 <Base>
@@ -29,7 +29,7 @@ import { SITE, PROJECTS } from '../consts';
       </p>
       <div class="hero__cta reveal-fade">
         <a class="btn" href="#contact">Start a project</a>
-        <a class="btn btn--ghost" href="#work">See our projects</a>
+        <a class="btn btn--ghost" href="#offer">See our founding offer</a>
       </div>
     </div>
   </section>
@@ -68,25 +68,10 @@ import { SITE, PROJECTS } from '../consts';
 
   <SectionTrack toneFrom="default" toneTo="subtle" exit="left" enter="right" />
 
-  <!-- Work -->
-  <section class="section section--subtle section-reveal" id="work">
+  <!-- Founding offer -->
+  <section class="section section--subtle section-reveal" id="offer">
     <div class="container">
-      <div class="section__intro">
-        <div class="section__head">
-          <p class="eyebrow reveal-fade">Our projects</p>
-          <AnimatedHeading text="Ideas we've made doable" />
-        </div>
-        <Pinboard />
-      </div>
-      <div class="grid grid--3">
-        {PROJECTS.map((p, i) => (
-          <a class="card card--link reveal-fade" style={`--i: ${i}`} href={p.href}>
-            <span class="tag">{p.tag}</span>
-            <h3>{p.title}</h3>
-            <p>{p.text}</p>
-          </a>
-        ))}
-      </div>
+      <FoundingOffer />
     </div>
   </section>
 
@@ -132,22 +117,5 @@ import { SITE, PROJECTS } from '../consts';
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
-  }
-  .card--link {
-    text-decoration: none;
-    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  .card--link:hover {
-    border-color: var(--accent);
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--accent);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .card--link {
-      transition: none;
-    }
-    .card--link:hover {
-      transform: none;
-    }
   }
 </style>

@@ -1,0 +1,262 @@
+---
+// Founding clients offer: a ten-spot "punch card" (claimed spots stamped, open
+// ones dashed) beside the deal, CTA and fine print. When the offer has ended
+// (all spots taken, or past OFFER.endsOn) a thank-you state shows instead.
+// That is decided at build time, and again in the browser so a stale deploy
+// swaps itself to the thank-you state after the end date.
+import AnimatedHeading from './AnimatedHeading.astro';
+import Pinboard from './illustrations/Pinboard.astro';
+import { OFFER } from '../consts';
+import { isOfferOpen, spotsLeft } from '../lib/offer';
+
+const open = isOfferOpen(OFFER, new Date());
+const left = spotsLeft(OFFER);
+const spots = Array.from({ length: OFFER.spotsTotal }, (_, i) => i < OFFER.spotsTaken);
+---
+
+<div
+  class="offer-wrap"
+  data-offer
+  data-ends-on={OFFER.endsOn}
+  data-spots-total={OFFER.spotsTotal}
+  data-spots-taken={OFFER.spotsTaken}
+>
+  <div class="section__intro">
+    <div class="section__head" data-offer-head>
+      {
+        open ? (
+          <>
+            <p class="eyebrow reveal-fade">{OFFER.eyebrow}</p>
+            <AnimatedHeading text={OFFER.heading} />
+          </>
+        ) : (
+          <>
+            <p class="eyebrow reveal-fade">{OFFER.eyebrow}</p>
+            <AnimatedHeading text={OFFER.closed.heading} />
+          </>
+        )
+      }
+    </div>
+    <Pinboard />
+  </div>
+
+  {
+    open ? (
+      <div class="offer" data-offer-body>
+        <div class="offer__text reveal-fade" style="--i: 0">
+          <p class="offer__deal">
+            <span class="hl">{OFFER.discount}% off</span>
+          </p>
+          <p class="offer__lead">{OFFER.text}</p>
+          <p class="offer__count">
+            <strong>
+              {left} of {OFFER.spotsTotal}
+            </strong>{' '}
+            spots open
+          </p>
+          <a class="btn" href="#contact">
+            {OFFER.cta}
+          </a>
+          <ul class="offer__fine">
+            {OFFER.finePrint.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="card punch reveal-fade" style="--i: 1" aria-hidden="true">
+          <div class="punch__head">
+            <span class="punch__brand">Doable</span>
+            <span class="punch__title">Founding card</span>
+          </div>
+          <ol class="punch__spots">
+            {spots.map((taken, i) => (
+              <li class:list={['punch__spot', { 'punch__spot--taken': taken }]}>
+                {taken ? (
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M4 12.5l5 5L20 6" />
+                  </svg>
+                ) : (
+                  i + 1
+                )}
+              </li>
+            ))}
+          </ol>
+          <p class="punch__foot">
+            <span>{OFFER.discount}% off</span>
+            <span>Valid until {OFFER.endsOnLabel}</span>
+          </p>
+        </div>
+      </div>
+    ) : (
+      <div class="offer offer--closed" data-offer-body>
+        <p class="offer__lead reveal-fade">{OFFER.closed.text}</p>
+        <a class="btn reveal-fade" href="#contact">
+          {OFFER.closed.cta}
+        </a>
+      </div>
+    )
+  }
+
+  {/* Thank-you state for the browser to swap in if the offer ends after this build. */}
+  {
+    open && (
+      <template data-offer-closed>
+        <div class="section__head" data-offer-head>
+          <p class="eyebrow">{OFFER.eyebrow}</p>
+          <h2>{OFFER.closed.heading}</h2>
+        </div>
+        <div class="offer offer--closed" data-offer-body>
+          <p class="offer__lead">{OFFER.closed.text}</p>
+          <a class="btn" href="#contact">
+            {OFFER.closed.cta}
+          </a>
+        </div>
+      </template>
+    )
+  }
+</div>
+
+<script>
+  import { isOfferOpen } from '../lib/offer';
+
+  const wrap = document.querySelector<HTMLElement>('[data-offer]');
+  const template = wrap?.querySelector<HTMLTemplateElement>('template[data-offer-closed]');
+  if (wrap && template) {
+    const offer = {
+      endsOn: wrap.dataset.endsOn ?? '',
+      spotsTotal: Number(wrap.dataset.spotsTotal),
+      spotsTaken: Number(wrap.dataset.spotsTaken),
+    };
+    if (!isOfferOpen(offer, new Date())) {
+      const closed = template.content;
+      for (const key of ['data-offer-head', 'data-offer-body']) {
+        const current = wrap.querySelector(`[${key}]`);
+        const next = closed.querySelector(`[${key}]`);
+        if (current && next) current.replaceWith(next);
+      }
+    }
+  }
+</script>
+
+<style>
+  /* Scoped classes are applied to template content too, since it is part of this component. */
+  .offer {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 48rem) {
+    .offer:not(.offer--closed) {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 3rem;
+    }
+  }
+  .offer--closed {
+    justify-items: start;
+    gap: 1.5rem;
+  }
+
+  .offer__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .offer__deal {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(3rem, 9vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .offer__lead {
+    font-size: 1.15rem;
+    max-width: 34rem;
+  }
+  .offer__count {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--accent-ink);
+  }
+  .offer__fine {
+    margin: 0.25rem 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    max-width: 34rem;
+  }
+
+  /* Punch card */
+  .punch {
+    gap: 1.25rem;
+    padding: 1.75rem 1.5rem 1.25rem;
+    max-width: 26rem;
+    width: 100%;
+    justify-self: center;
+  }
+  .punch__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .punch__brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: -0.03em;
+  }
+  .punch__title,
+  .punch__foot {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  .punch__spots {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .punch__spot {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .punch__spot--taken {
+    border: 1.5px solid var(--paper-line);
+    background: var(--accent);
+    box-shadow: 2px 2px 0 var(--paper-line);
+    transform: rotate(-4deg);
+  }
+  .punch__spot--taken:nth-child(even) {
+    transform: rotate(3deg);
+  }
+  .punch__spot svg {
+    width: 60%;
+    height: 60%;
+  }
+  .punch__spot path {
+    fill: none;
+    stroke: var(--accent-contrast);
+    stroke-width: 3.5;
+    stroke-linecap: square;
+  }
+  .punch__foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+  }
+</style>

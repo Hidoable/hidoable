@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import { OFFER } from '../src/consts';
+import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
 const HEADLINE = "Got an idea? Let's make it doable.";
 
@@ -38,7 +40,7 @@ test.describe('page loads', () => {
     await expect(page.getByRole('heading', { level: 1, name: HEADLINE })).toBeAttached();
     await expect(page.getByRole('link', { name: 'Doable', exact: true })).toBeVisible();
 
-    for (const id of ['services', 'work', 'process', 'contact']) {
+    for (const id of ['services', 'offer', 'process', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
 
@@ -143,7 +145,7 @@ test.describe('section motion and structure', () => {
       page.getByRole('heading', { level: 2, name: 'What working with us looks like' }),
     ).toBeVisible();
     await expect(
-      page.getByRole('heading', { level: 2, name: "Ideas we've made doable" }),
+      page.getByRole('heading', { level: 2, name: 'Be one of our first ten' }),
     ).toBeVisible();
     await expect(
       page.getByRole('heading', { level: 2, name: 'Tell us about your project' }),
@@ -170,22 +172,6 @@ test.describe('section motion and structure', () => {
     await expect(card).toHaveCSS('opacity', '1');
   });
 
-  test('project cards lift on hover after reveal animations finish', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/');
-
-    const work = page.locator('#work');
-    const projectLink = work.locator('a.card--link').first();
-
-    await work.scrollIntoViewIfNeeded();
-    await expect(work).toHaveClass(/section-reveal--play/);
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
-
-    await projectLink.hover();
-    await expect(projectLink).toHaveCSS('transform', 'matrix(1, 0, 0, 1, -2, -2)');
-  });
-
   test('section tracks show on desktop and hide on mobile', async ({ page }) => {
     await page.goto('/');
 
@@ -203,10 +189,10 @@ test.describe('section motion and structure', () => {
 
   test('tinted sections drop band borders but keep card accent bands', async ({ page }) => {
     await page.goto('/');
-    const work = page.locator('#work');
-    const card = work.locator('.card').first();
+    const offer = page.locator('#offer');
+    const card = offer.locator('.card').first();
 
-    const sectionBorders = await work.evaluate((el) => {
+    const sectionBorders = await offer.evaluate((el) => {
       const s = getComputedStyle(el);
       return { top: s.borderTopWidth, bottom: s.borderBottomWidth };
     });
@@ -359,6 +345,82 @@ test.describe('process timeline', () => {
   });
 });
 
+test.describe('founding offer', () => {
+  test('shows the deal, live spot count, CTA and fine print', async ({ page }) => {
+    await page.goto('/');
+    const offer = page.locator('#offer');
+    await expect(offer.locator('.eyebrow')).toHaveText('Founding clients');
+    await expect(offer.locator('.offer__deal')).toHaveText('20% off');
+    await expect(offer).toContainText('Our first ten projects get 20% off the final price.');
+    await expect(offer.locator('.offer__count')).toHaveText(
+      `${spotsLeft(OFFER)} of ${OFFER.spotsTotal} spots open`,
+    );
+    const cta = offer.getByRole('link', { name: 'Claim a spot' });
+    await expect(cta).toHaveAttribute('href', '#contact');
+    await expect(offer.locator('.offer__fine li')).toHaveText(OFFER.finePrint);
+    // The old placeholder project cards are gone.
+    await expect(page.locator('a.card--link')).toHaveCount(0);
+  });
+
+  test('punch card stamps claimed spots and is decorative', async ({ page }) => {
+    await page.goto('/');
+    const card = page.locator('#offer .punch');
+    await expect(card).toHaveAttribute('aria-hidden', 'true');
+    await expect(card.locator('.punch__spot')).toHaveCount(OFFER.spotsTotal);
+    await expect(card.locator('.punch__spot--taken')).toHaveCount(OFFER.spotsTaken);
+    await expect(card).toContainText(`Valid until ${OFFER.endsOnLabel}`);
+  });
+
+  test('nav and hero point to the offer', async ({ page }) => {
+    await page.goto('/');
+    // Header links are root-relative ("/#offer") so they also work from the 404 page.
+    await expect(page.getByRole('link', { name: 'Founding offer' }).first()).toHaveAttribute(
+      'href',
+      /#offer$/,
+    );
+    await expect(page.getByRole('link', { name: 'See our founding offer' })).toHaveAttribute(
+      'href',
+      '#offer',
+    );
+    await expect(page.getByRole('link', { name: /our projects/i })).toHaveCount(0);
+  });
+
+  test('stays open through the last day', async ({ page }) => {
+    await page.clock.install({ time: new Date('2027-01-31T23:30:00') });
+    await page.goto('/');
+    await expect(page.locator('#offer .punch')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Claim a spot' })).toBeVisible();
+  });
+
+  test('switches to the thank-you state after the end date', async ({ page }) => {
+    await page.clock.install({ time: new Date('2027-02-01T09:00:00') });
+    await page.goto('/');
+    const offer = page.locator('#offer');
+    await expect(
+      offer.getByRole('heading', { level: 2, name: OFFER.closed.heading }),
+    ).toBeVisible();
+    await expect(offer).toContainText(OFFER.closed.text);
+    await expect(offer.getByRole('link', { name: OFFER.closed.cta })).toHaveAttribute(
+      'href',
+      '#contact',
+    );
+    await expect(offer.locator('.punch')).toHaveCount(0);
+    await expect(offer.getByRole('link', { name: 'Claim a spot' })).toHaveCount(0);
+    await expect(offer).not.toContainText('20% off');
+  });
+
+  test('offer rules: closes when sold out or after the end date', () => {
+    const base = { spotsTotal: 10, spotsTaken: 0, endsOn: '2027-01-31' };
+    const before = new Date('2027-01-31T12:00:00');
+    const after = new Date('2027-02-01T00:00:01');
+    expect(isOfferOpen(base, before)).toBe(true);
+    expect(isOfferOpen(base, after)).toBe(false);
+    expect(isOfferOpen({ ...base, spotsTaken: 9 }, before)).toBe(true);
+    expect(isOfferOpen({ ...base, spotsTaken: 10 }, before)).toBe(false);
+    expect(spotsLeft({ ...base, spotsTaken: 12 })).toBe(0);
+  });
+});
+
 test.describe('light and dark themes', () => {
   test('follows the system preference on first visit', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -404,7 +466,7 @@ test.describe('layout and design', () => {
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
-      for (const id of ['services', 'work', 'process', 'contact']) {
+      for (const id of ['services', 'offer', 'process', 'contact']) {
         const illo = page.locator(`#${id} svg.illo`);
         await expect(illo, `illustration in #${id} at ${width}px`).toBeVisible();
         await expect(illo).toHaveAttribute('aria-hidden', 'true');
