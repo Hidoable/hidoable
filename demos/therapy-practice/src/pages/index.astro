@@ -1,0 +1,36 @@
+---
+import TinaIsland from '@tinacms/astro/TinaIsland.astro';
+import HomeBody from '../components/HomeBody.astro';
+import { getHome } from '../lib/data';
+import { islands } from '../lib/islands';
+import '../styles/site.css';
+
+const home = (await getHome()).data?.site;
+const title = home?.practice?.name ?? 'Therapy practice';
+const description = home?.hero?.intro ?? '';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <TinaIsland name="home" wrapper={islands.home.wrapper} primary>
+      <HomeBody data={home} />
+    </TinaIsland>
+    <script>
+      // Demo only: the form isn't connected to anything yet.
+      document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches('[data-demo-form]')) return;
+        event.preventDefault();
+        const status = form.querySelector('.form-status');
+        if (status) status.textContent = 'Demo only: this form is not connected yet.';
+      });
+    </script>
+  </body>
+</html>
