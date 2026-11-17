@@ -1,0 +1,122 @@
+---
+// Everything on the page the client can edit. `data-tina-field` lets them
+// click a piece of text in the preview to jump straight to its field.
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import { tinaField } from '@tinacms/astro/tina-field';
+import type { Home } from '../lib/data';
+
+interface Props {
+  data?: Home | null;
+}
+
+const { data } = Astro.props;
+const practice = data?.practice;
+const hero = data?.hero;
+const about = data?.about;
+const services = data?.services;
+const fees = data?.fees;
+const contact = data?.contact;
+const items = (services?.items ?? []).filter((item) => item !== null);
+---
+{data && (
+  <>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/" data-tina-field={tinaField(practice, 'name')}>{practice?.name}</a>
+        <nav aria-label="Main">
+          <a href="#about">About</a>
+          <a href="#services">Services</a>
+          <a href="#fees">Fees</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero-inner">
+          <div>
+            <h1 data-tina-field={tinaField(hero, 'headline')}>{hero?.headline}</h1>
+            {hero?.intro && <p class="lead" data-tina-field={tinaField(hero, 'intro')}>{hero.intro}</p>}
+            {practice?.clinician && <p class="clinician" data-tina-field={tinaField(practice, 'clinician')}>{practice.clinician}</p>}
+            {hero?.buttonLabel && <a class="button" href="#contact" data-tina-field={tinaField(hero, 'buttonLabel')}>{hero.buttonLabel}</a>}
+          </div>
+          <div class="hero-photo" data-tina-field={tinaField(hero, 'photo')}>
+            {hero?.photo
+              ? <img src={hero.photo} alt={hero.photoAlt ?? ''} width="480" height="560" />
+              : <div class="photo-placeholder" aria-hidden="true">Add a photo</div>}
+          </div>
+        </div>
+      </section>
+
+      <section id="about" class="section">
+        <div class="wrap narrow">
+          <h2 data-tina-field={tinaField(about, 'heading')}>{about?.heading}</h2>
+          <div class="prose" data-tina-field={tinaField(about, 'body')}><TinaMarkdown content={about?.body} /></div>
+        </div>
+      </section>
+
+      <section id="services" class="section tinted">
+        <div class="wrap">
+          <h2 data-tina-field={tinaField(services, 'heading')}>{services?.heading}</h2>
+          <ul class="cards">
+            {items.map((item) => (
+              <li class="card" data-tina-field={tinaField(item)}>
+                <h3>{item.title}</h3>
+                {item.description && <p>{item.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="fees" class="section">
+        <div class="wrap narrow">
+          <h2 data-tina-field={tinaField(fees, 'heading')}>{fees?.heading}</h2>
+          <div class="prose" data-tina-field={tinaField(fees, 'body')}><TinaMarkdown content={fees?.body} /></div>
+        </div>
+      </section>
+
+      <section id="contact" class="section tinted">
+        <div class="wrap contact-grid">
+          <div>
+            <h2 data-tina-field={tinaField(contact, 'heading')}>{contact?.heading}</h2>
+            {contact?.intro && <p data-tina-field={tinaField(contact, 'intro')}>{contact.intro}</p>}
+            <dl class="details">
+              {practice?.phone && <><dt>Phone</dt><dd data-tina-field={tinaField(practice, 'phone')}><a href={`tel:${practice.phone.replace(/[^\d+]/g, '')}`}>{practice.phone}</a></dd></>}
+              {practice?.email && <><dt>Email</dt><dd data-tina-field={tinaField(practice, 'email')}><a href={`mailto:${practice.email}`}>{practice.email}</a></dd></>}
+              {practice?.address && <><dt>Office</dt><dd class="address" data-tina-field={tinaField(practice, 'address')}>{practice.address}</dd></>}
+              {practice?.hours && <><dt>Hours</dt><dd data-tina-field={tinaField(practice, 'hours')}>{practice.hours}</dd></>}
+            </dl>
+          </div>
+
+          <div>
+            {contact?.crisisNote && <p class="crisis" role="note" data-tina-field={tinaField(contact, 'crisisNote')}>{contact.crisisNote}</p>}
+            {/* Deliberately minimal: no free-text message box, so visitors
+                aren't invited to send health information. */}
+            <form class="contact-form" data-demo-form>
+              <label>Name <input name="name" autocomplete="name" required /></label>
+              <label>Email <input name="email" type="email" autocomplete="email" required /></label>
+              <label>Phone (optional) <input name="phone" type="tel" autocomplete="tel" /></label>
+              <label>Best way to reach you
+                <select name="preferred">
+                  <option>Email</option>
+                  <option>Phone</option>
+                </select>
+              </label>
+              {contact?.privacyNote && <p class="privacy" data-tina-field={tinaField(contact, 'privacyNote')}>{contact.privacyNote}</p>}
+              <button class="button" type="submit">Send</button>
+              <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>© {new Date().getFullYear()} {practice?.name}</p>
+      </div>
+    </footer>
+  </>
+)}

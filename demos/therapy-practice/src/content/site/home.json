@@ -1,0 +1,51 @@
+{
+  "practice": {
+    "name": "Clearwater Counseling",
+    "clinician": "Dr. Sam Ellis, PsyD",
+    "phone": "(555) 010-0142",
+    "email": "hello@example.com",
+    "address": "120 Example Street, Suite 4\nSpringfield",
+    "hours": "Mon–Thu, 9am–6pm"
+  },
+  "hero": {
+    "headline": "A calm place to talk things through",
+    "intro": "Individual therapy for adults dealing with anxiety, stress, life changes and relationships. In person and online.",
+    "photoAlt": "",
+    "buttonLabel": "Request a free consultation"
+  },
+  "about": {
+    "heading": "About me",
+    "body": "I'm a licensed psychologist with over ten years of experience helping adults feel more like themselves again.\n\nMy approach is warm, practical and collaborative. We'll work at your pace, on the things that matter most to you."
+  },
+  "services": {
+    "heading": "How I can help",
+    "items": [
+      {
+        "title": "Individual therapy",
+        "description": "Weekly or every-other-week sessions for adults, 50 minutes each."
+      },
+      {
+        "title": "Anxiety and stress",
+        "description": "Evidence-based tools to quiet worry and feel steadier day to day."
+      },
+      {
+        "title": "Life transitions",
+        "description": "Support through big changes: a new job, a move, a loss or a new chapter."
+      },
+      {
+        "title": "Online sessions",
+        "description": "Secure video sessions for clients anywhere in the state."
+      }
+    ]
+  },
+  "fees": {
+    "heading": "Fees and insurance",
+    "body": "Sessions are $160. A limited number of sliding-scale spots are available.\n\nI'm an out-of-network provider and can give you a superbill to submit to your insurance for possible reimbursement."
+  },
+  "contact": {
+    "heading": "Get in touch",
+    "intro": "Leave your name and how to reach you, and I'll get back to you within two business days to set up a free 15-minute call.",
+    "privacyNote": "Please don't include any health details here. We'll talk about what brings you in during our call.",
+    "crisisNote": "If you are in crisis, call or text 988 (Suicide & Crisis Lifeline) or call 911."
+  }
+}

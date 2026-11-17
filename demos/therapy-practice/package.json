@@ -1,0 +1,26 @@
+{
+  "name": "therapy-practice-demo",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Demo: a therapy practice landing page editable with TinaCMS visual editing.",
+  "scripts": {
+    "dev": "tinacms dev -c \"astro dev --port 4330\"",
+    "check": "astro check",
+    "build": "tinacms build --local --skip-cloud-checks -c \"astro build\"",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.1.13",
+    "@tinacms/astro": "^0.8.0",
+    "astro": "^7.4.12"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@tinacms/cli": "^4.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tinacms": "^3.15.2",
+    "typescript": "^6.0.3"
+  }
+}

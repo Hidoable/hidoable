@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.env
+# TinaCMS generated output
+tina/__generated__/
+public/admin/index.html
+public/admin/assets/
+public/admin/bridge.js
