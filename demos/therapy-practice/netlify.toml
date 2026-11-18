@@ -3,7 +3,11 @@
 # this file (hidoable.com is a separate site built from the repo root).
 
 [build]
-  command = "npm run build"
+  # Install the repo root's packages first: during `astro sync`, Vite
+  # also reads the root tsconfig.json, which extends
+  # astro/tsconfigs/strict and fails if the root has no node_modules.
+  # Netlify only installs this folder's packages on its own.
+  command = "npm --prefix ../.. ci --ignore-scripts --no-audit --no-fund && npm run build"
   publish = "dist"
   # No custom `ignore` rule: with the base directory set to this folder,
   # Netlify already skips builds that don't change it. A git-diff rule
