@@ -16,9 +16,15 @@ const description = home?.hero?.intro ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <!-- Outside the editable island on purpose: the demo label can't be
+         edited away in the CMS. -->
+    <p class="demo-banner">
+      Demo site by <a href="https://hidoable.com">Doable</a>. This practice is made up.
+    </p>
     <TinaIsland name="home" wrapper={islands.home.wrapper} primary>
       <HomeBody data={home} />
     </TinaIsland>

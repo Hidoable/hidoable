@@ -114,8 +114,10 @@ const items = (services?.items ?? []).filter((item) => item !== null);
     </main>
 
     <footer class="site-footer">
-      <div class="wrap">
+      <div class="wrap footer-inner">
         <p>© {new Date().getFullYear()} {practice?.name}</p>
+        {/* Plain code, not a CMS field: the credit can't be edited out. */}
+        <p class="credit">Made by <a href="https://hidoable.com">Doable</a></p>
       </div>
     </footer>
   </>
