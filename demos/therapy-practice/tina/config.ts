@@ -1,7 +1,10 @@
 import { defineConfig } from 'tinacms';
 
-// Netlify sets HEAD to the branch being built; locally we edit main.
-const branch = process.env.GITHUB_BRANCH || process.env.HEAD || 'main';
+// The live demo saves edits to the demo-content branch, never main, so
+// client demos don't add commits to main. Netlify sets HEAD to the branch
+// being built; TINA_BRANCH overrides it. Local editing (`npm run dev`)
+// writes to the files on disk, whatever the branch.
+const branch = process.env.TINA_BRANCH || process.env.HEAD || 'demo-content';
 
 // Labels and help text are written for the practice owner, not for us:
 // plain words, and a hint wherever a field could be confusing.
