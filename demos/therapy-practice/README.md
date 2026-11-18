@@ -55,6 +55,9 @@ The deployed demo has a working editor at `/admin`. Edits made there are saved
 to the **`demo-content`** branch, never to `main`, so client demos don't add
 commits to `main`.
 
+The full workflow, including inviting clients, handover and troubleshooting, is
+in the [TinaCMS workflow guide](../../docs/tinacms-workflow.md).
+
 | Branch | What it's for | Netlify build |
 | --- | --- | --- |
 | `main` | Demo code and its starting content | Not deployed for the demo site |
