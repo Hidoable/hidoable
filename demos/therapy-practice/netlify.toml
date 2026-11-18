@@ -1,0 +1,20 @@
+# Netlify settings for the demo site. In the Netlify UI, set this
+# site's base directory to demos/therapy-practice so Netlify reads
+# this file (hidoable.com is a separate site built from the repo root).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+  # Skip the build when nothing in this folder changed, so changes to
+  # hidoable.com don't redeploy the demo. Exit code 0 means "skip".
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+[build.environment]
+  # Keep Netlify's Node version in step with this folder's .nvmrc.
+  NODE_VERSION = "26"
+
+# The practice is made up: keep every page out of search results.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
