@@ -8,6 +8,7 @@
     "dev": "tinacms dev -c \"astro dev --port 4330\"",
     "check": "astro check",
     "build": "tinacms build --local --skip-cloud-checks -c \"astro build\"",
+    "build:cloud": "tinacms build -c \"astro build\"",
     "preview": "astro preview"
   },
   "dependencies": {

@@ -7,11 +7,23 @@
   # also reads the root tsconfig.json, which extends
   # astro/tsconfigs/strict and fails if the root has no node_modules.
   # Netlify only installs this folder's packages on its own.
-  command = "npm --prefix ../.. ci --ignore-scripts --no-audit --no-fund && npm run build"
+  # Production builds (the demo-content branch) talk to TinaCloud, so the
+  # live editor saves there. They need PUBLIC_TINA_CLIENT_ID and
+  # TINA_TOKEN set in this site's Netlify environment variables.
+  command = "npm --prefix ../.. ci --ignore-scripts --no-audit --no-fund && npm run build:cloud"
   publish = "dist"
   # No custom `ignore` rule: with the base directory set to this folder,
   # Netlify already skips builds that don't change it. A git-diff rule
   # would also skip the very first deploy and "Clear cache and deploy".
+
+# Deploy previews and branch deploys build without TinaCloud: TinaCloud
+# only indexes demo-content, so a cloud build of any other branch fails.
+# Their pages render; the online editor only works on production.
+[context.deploy-preview]
+  command = "npm --prefix ../.. ci --ignore-scripts --no-audit --no-fund && npm run build"
+
+[context.branch-deploy]
+  command = "npm --prefix ../.. ci --ignore-scripts --no-audit --no-fund && npm run build"
 
 [build.environment]
   # Keep Netlify's Node version in step with this folder's .nvmrc.
