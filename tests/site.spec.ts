@@ -764,6 +764,21 @@ test.describe('pricing', () => {
 });
 
 test.describe('light and dark themes', () => {
+  /** Changes the system theme and waits until the page has handled the change event. */
+  async function setSystemTheme(page: Page, scheme: 'light' | 'dark') {
+    type Probe = { themeChanged?: Promise<void> };
+    // Listen first, so the change event can't fire before we're waiting for it.
+    await page.evaluate(() => {
+      (window as Probe).themeChanged = new Promise((resolve) =>
+        window
+          .matchMedia('(prefers-color-scheme: dark)')
+          .addEventListener('change', () => setTimeout(resolve, 0), { once: true }),
+      );
+    });
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.evaluate(() => (window as Probe).themeChanged);
+  }
+
   test('follows the system preference on first visit', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
@@ -815,6 +830,35 @@ test.describe('light and dark themes', () => {
     }
   });
 
+  test('follows live system-theme changes until a theme is picked', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-theme', 'light');
+
+    // No choice yet: the page and the toggle's label follow the system.
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(html).toHaveAttribute('data-theme', 'light');
+
+    // Once they click, the system no longer overrides them.
+    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await setSystemTheme(page, 'dark');
+    await setSystemTheme(page, 'light');
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('a saved choice is not overridden by live system changes', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('theme', 'light'));
+    await page.reload();
+    await setSystemTheme(page, 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  });
+
   test('no flash: the theme is set before the page body renders', async ({ page }) => {
     // A probe script right after <body> records data-theme as the parser reaches
     // the body, before anything in it can paint.
@@ -856,6 +900,10 @@ test.describe('light and dark themes', () => {
     await page.getByRole('button', { name: 'Switch to light theme' }).click();
     await expect(html).toHaveAttribute('data-theme', 'light');
     await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+    // The click counts as a choice for this visit even though it can't be saved.
+    await setSystemTheme(page, 'light');
+    await setSystemTheme(page, 'dark');
+    await expect(html).toHaveAttribute('data-theme', 'light');
     expect(errors).toEqual([]);
   });
 

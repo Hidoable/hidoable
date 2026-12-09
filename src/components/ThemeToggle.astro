@@ -51,14 +51,31 @@
     btn?.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
   }
 
+  /** Whether the visitor picked a theme: saved earlier, or clicked this visit. */
+  let chosen = false;
+  try {
+    const saved = localStorage.getItem('theme');
+    chosen = saved === 'light' || saved === 'dark';
+  } catch {
+    // Storage blocked: only a click this visit counts as a choice.
+  }
+
   btn?.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
+    chosen = true;
     try {
       localStorage.setItem('theme', next);
     } catch {
       // Storage blocked (e.g. private mode): the theme still applies for this visit.
     }
+    sync();
+  });
+
+  // Until they pick one, follow the system theme live (e.g. auto dark mode at sunset).
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (chosen) return;
+    root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
     sync();
   });
 
