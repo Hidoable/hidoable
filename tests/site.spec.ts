@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { NAV, OFFER, PRICING } from '../src/consts';
+import { CONTACT, NAV, OFFER, PRICING } from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
 const HEADLINE = "Got an idea? Let's make it doable.";
@@ -81,11 +81,30 @@ test.describe('page loads', () => {
   });
 
   test('contact form fields are labelled', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-01T12:00:00') });
     await page.goto('/');
     await expect(page.getByLabel('Name')).toBeVisible();
     await expect(page.getByLabel('Email')).toBeVisible();
     await expect(page.getByLabel('What do you need?')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible();
+
+    const project = page.getByLabel('What do you want to build?');
+    await expect(project).toHaveAttribute('required', '');
+    await expect(project.locator('option')).toHaveText([
+      CONTACT.project.placeholder,
+      ...CONTACT.project.options,
+    ]);
+    const budget = page.getByLabel('Budget');
+    await expect(budget).not.toHaveAttribute('required');
+    await expect(budget.locator('option')).toHaveText([
+      CONTACT.budget.placeholder,
+      ...CONTACT.budget.options,
+    ]);
+    const path = page.getByRole('group', { name: /Template or custom\?/ });
+    for (const option of CONTACT.path.options) {
+      await expect(path.getByRole('radio', { name: option })).not.toBeChecked();
+    }
+    await expect(page.getByLabel(CONTACT.founding.label)).not.toBeChecked();
   });
 });
 
@@ -95,7 +114,17 @@ test.describe('contact form delivery', () => {
   async function fillForm(page: Page) {
     await page.getByLabel('Name').fill('Test Person');
     await page.getByLabel('Email').fill('test@example.com');
+    await page.getByLabel('What do you want to build?').selectOption('Website');
     await page.getByLabel('What do you need?').fill('A small website.');
+  }
+
+  /** Lets the mocked tests submit even on a key-less build. */
+  async function enableSending(page: Page) {
+    await page.locator('#contact-form').evaluate((form: HTMLFormElement) => {
+      form.dataset.configured = 'true';
+      (form.querySelector('input[name="access_key"]') as HTMLInputElement).value = 'test-key';
+      (form.querySelector('#contact-submit') as HTMLButtonElement).disabled = false;
+    });
   }
 
   test('access key comes from the environment, never a hardcoded value', async ({ page }) => {
@@ -147,11 +176,7 @@ test.describe('contact form delivery', () => {
       await route.fulfill({ json: { success: true } });
     });
     await page.goto('/');
-    await page.locator('#contact-form').evaluate((form: HTMLFormElement) => {
-      form.dataset.configured = 'true';
-      (form.querySelector('input[name="access_key"]') as HTMLInputElement).value = 'test-key';
-      (form.querySelector('#contact-submit') as HTMLButtonElement).disabled = false;
-    });
+    await enableSending(page);
     await fillForm(page);
     await page.getByRole('button', { name: 'Send message' }).click();
 
@@ -159,6 +184,53 @@ test.describe('contact form delivery', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]).toContain('test-key');
     expect(sent[0]).toContain('test@example.com');
+  });
+
+  test('sends what they want to build, the path, budget and founding interest', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date('2026-12-01T12:00:00') });
+    let body = '';
+    await page.route(WEB3FORMS, async (route) => {
+      body = route.request().postData() ?? '';
+      await route.fulfill({ json: { success: true } });
+    });
+    await page.goto('/');
+    await enableSending(page);
+    await fillForm(page);
+    await page.getByLabel('What do you want to build?').selectOption('Web app');
+    await page.getByRole('radio', { name: 'Custom' }).check();
+    await page.getByLabel('Budget').selectOption('$5,000–$10,000');
+    await page.getByLabel(CONTACT.founding.label).check();
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(page.locator('#contact-status')).toHaveText("Thanks! We'll get back to you soon.");
+
+    // Readable field names, so the enquiry email says what each value is.
+    const escape = (t: string) => t.replace(/[$.]/g, '\\$&');
+    const field = (name: string, value: string) =>
+      expect(body).toMatch(new RegExp(`name="${name}"\\r\\n\\r\\n${escape(value)}\\r\\n`));
+    field(CONTACT.project.name, 'Web app');
+    field(CONTACT.path.name, 'Custom');
+    field(CONTACT.budget.name, '$5,000–$10,000');
+    field(CONTACT.founding.name, CONTACT.founding.value);
+  });
+
+  test('asks what they want to build before sending', async ({ page }) => {
+    let requests = 0;
+    await page.route(WEB3FORMS, async (route) => {
+      requests++;
+      await route.fulfill({ json: { success: true } });
+    });
+    await page.goto('/');
+    await enableSending(page);
+    await page.getByLabel('Name').fill('Test Person');
+    await page.getByLabel('Email').fill('test@example.com');
+    await page.getByLabel('What do you need?').fill('A small website.');
+    await page.getByRole('button', { name: 'Send message' }).click();
+    const project = page.getByLabel('What do you want to build?');
+    expect(await project.evaluate((el: HTMLSelectElement) => el.validity.valueMissing)).toBe(true);
+    await expect(project).toBeFocused();
+    expect(requests).toBe(0);
   });
 
   test('without a key, points people to email and sends nothing', async ({ page }) => {
@@ -549,6 +621,16 @@ test.describe('founding offer', () => {
     await expect(card).toContainText(`Valid until ${OFFER.endsOnLabel}`);
   });
 
+  test('Claim a spot ticks the founding checkbox on the contact form', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-01T12:00:00') });
+    await page.goto('/');
+    const box = page.locator('#contact-form').getByLabel(CONTACT.founding.label);
+    await expect(box).not.toBeChecked();
+    await page.getByRole('link', { name: 'Claim a spot' }).click();
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(box).toBeChecked();
+  });
+
   test('nav and hero point to the offer', async ({ page }) => {
     await page.goto('/');
     // Header links are root-relative ("/#offer") so they also work from the 404 page.
@@ -584,6 +666,9 @@ test.describe('founding offer', () => {
     );
     await expect(offer.locator('.punch')).toHaveCount(0);
     await expect(offer.getByRole('link', { name: 'Claim a spot' })).toHaveCount(0);
+    // The contact form drops its founding checkbox too.
+    await expect(page.locator('#contact-form [data-founding]')).toHaveCount(0);
+    await expect(page.getByLabel(CONTACT.founding.label)).toHaveCount(0);
     await expect(offer).not.toContainText('20% off');
   });
 
@@ -791,6 +876,7 @@ test.describe('layout and design', () => {
       '.tag',
       'input[type="text"]',
       'input[type="email"]',
+      'select',
       'textarea',
       '.theme-toggle',
     ];
