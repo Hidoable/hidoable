@@ -69,7 +69,7 @@ export const SERVICES_NOTE =
 // src/lib/offer.ts), both at build time and in the browser.
 export const OFFER = {
   spotsTotal: 10,
-  spotsTaken: 1,
+  spotsTaken: 2,
   discount: 20,
   endsOn: '2027-01-31', // last day of the offer (inclusive), YYYY-MM-DD
   endsOnLabel: 'January 31, 2027',
