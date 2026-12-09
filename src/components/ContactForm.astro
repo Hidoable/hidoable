@@ -1,11 +1,17 @@
 ---
 import { PUBLIC_WEB3FORMS_KEY } from 'astro:env/client';
+import { CONTACT, OFFER } from '../consts';
+import { isOfferOpen } from '../lib/offer';
 
 // Without a key (CI, local builds with no .env) the form still renders, but it
 // can't send: the submit button is disabled and an email notice shows in the
 // HTML itself, so this also holds without JavaScript (no POST with an empty key).
 const accessKey = PUBLIC_WEB3FORMS_KEY ?? '';
 const OFFLINE = 'Our form is offline right now. Please email us directly instead.';
+// The founding checkbox shows only while the offer is open: left out of the
+// build once it has ended, and removed in the browser if it ends after this build.
+const founding = isOfferOpen(OFFER, new Date());
+const { project, path, budget } = CONTACT;
 ---
 
 <form
@@ -14,6 +20,9 @@ const OFFLINE = 'Our form is offline right now. Please email us directly instead
   action="https://api.web3forms.com/submit"
   method="POST"
   data-configured={accessKey ? 'true' : 'false'}
+  data-ends-on={OFFER.endsOn}
+  data-spots-total={OFFER.spotsTotal}
+  data-spots-taken={OFFER.spotsTaken}
 >
   <input type="hidden" name="access_key" value={accessKey} />
   <input type="hidden" name="subject" value="New enquiry from the website" />
@@ -31,10 +40,48 @@ const OFFLINE = 'Our form is offline right now. Please email us directly instead
     </label>
   </div>
 
+  <div class="row">
+    <label>
+      <span>{project.label}</span>
+      <select name={project.name} required>
+        <option value="">{project.placeholder}</option>
+        {project.options.map((o) => <option>{o}</option>)}
+      </select>
+    </label>
+    <label>
+      <span>{budget.label} <span class="optional">(optional)</span></span>
+      <select name={budget.name}>
+        <option value="">{budget.placeholder}</option>
+        {budget.options.map((o) => <option>{o}</option>)}
+      </select>
+    </label>
+  </div>
+
+  <fieldset class="choices">
+    <legend>{path.label} <span class="optional">(optional)</span></legend>
+    {
+      path.options.map((o) => (
+        <label class="choice">
+          <input type="radio" name={path.name} value={o} />
+          <span>{o}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+
   <label>
     <span>What do you need?</span>
     <textarea name="message" rows="5" required></textarea>
   </label>
+
+  {
+    founding && (
+      <label class="choice" data-founding>
+        <input type="checkbox" name={CONTACT.founding.name} value={CONTACT.founding.value} />
+        <span>{CONTACT.founding.label}</span>
+      </label>
+    )
+  }
 
   <div class="actions">
     <button type="submit" class="btn" id="contact-submit" disabled={!accessKey}>
@@ -65,6 +112,7 @@ const OFFLINE = 'Our form is offline right now. Please email us directly instead
   }
   input[type='text'],
   input[type='email'],
+  select,
   textarea {
     font: inherit;
     font-weight: 400;
@@ -78,7 +126,40 @@ const OFFLINE = 'Our form is offline right now. Please email us directly instead
   textarea {
     resize: vertical;
   }
+  .optional {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  .choices {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .choices legend {
+    padding: 0;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 400;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .choice input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--accent-ink);
+  }
   input:focus-visible,
+  select:focus-visible,
   textarea:focus-visible {
     outline: 2px solid var(--accent-ink);
     outline-offset: 1px;
@@ -102,10 +183,33 @@ const OFFLINE = 'Our form is offline right now. Please email us directly instead
 </style>
 
 <script>
+  import { isOfferOpen } from '../lib/offer';
+
   // Progressive enhancement: submit without a page reload. Falls back to a normal POST.
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const status = document.getElementById('contact-status');
   const submit = document.getElementById('contact-submit') as HTMLButtonElement | null;
+
+  // Founding checkbox: drop it if the offer ended after this page was built,
+  // otherwise tick it when someone arrives from a "Claim a spot" link.
+  const foundingField = form?.querySelector<HTMLElement>('[data-founding]');
+  if (form && foundingField) {
+    const offer = {
+      endsOn: form.dataset.endsOn ?? '',
+      spotsTotal: Number(form.dataset.spotsTotal),
+      spotsTaken: Number(form.dataset.spotsTaken),
+    };
+    if (!isOfferOpen(offer, new Date())) {
+      foundingField.remove();
+    } else {
+      const box = foundingField.querySelector('input');
+      document.querySelectorAll('[data-claim-spot]').forEach((link) =>
+        link.addEventListener('click', () => {
+          if (box) box.checked = true;
+        }),
+      );
+    }
+  }
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();

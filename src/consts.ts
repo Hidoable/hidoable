@@ -91,6 +91,34 @@ export const OFFER = {
   },
 };
 
+// Contact form choices. Each field's `name` is the label Web3Forms prints in
+// the enquiry email, so keep it readable. Project types match SERVICES, and
+// budgets line up with the PRICING ranges.
+export const CONTACT = {
+  project: {
+    name: 'Project type',
+    label: 'What do you want to build?',
+    placeholder: 'Choose one',
+    options: ['Website', 'Blog', 'Web app', 'Mobile app', 'Not sure yet'],
+  },
+  path: {
+    name: 'Template or custom',
+    label: 'Template or custom?',
+    options: ['Template (fast)', 'Custom', 'Not sure yet'],
+  },
+  budget: {
+    name: 'Budget',
+    label: 'Budget',
+    placeholder: 'Choose a range',
+    options: ['Under $1,000', '$1,000–$5,000', '$5,000–$10,000', '$10,000+', 'Not sure yet'],
+  },
+  founding: {
+    name: 'Founding spot',
+    label: `I’m interested in a founding spot (${OFFER.discount}% off)`,
+    value: 'Yes',
+  },
+};
+
 // "What working with us looks like": a timeline. `when` is the friendly time
 // cue; `paths` shows a choice (template vs custom); `note` is extra info.
 export type ProcessStep = {
