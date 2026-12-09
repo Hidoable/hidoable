@@ -26,6 +26,11 @@
   .theme-toggle:hover {
     border-color: var(--text);
   }
+  /* The head script in Base.astro sets data-theme before first paint. Without
+     JavaScript it never does, and the button couldn't work, so hide it. */
+  :global(:root:not([data-theme])) .theme-toggle {
+    display: none;
+  }
   .icon-sun {
     display: none;
   }

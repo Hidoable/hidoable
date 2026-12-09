@@ -801,6 +801,101 @@ test.describe('light and dark themes', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
+
+  test('a saved choice beats the system preference, both ways', async ({ page }) => {
+    for (const [saved, system] of [
+      ['light', 'dark'],
+      ['dark', 'light'],
+    ] as const) {
+      await page.emulateMedia({ colorScheme: system });
+      await page.goto('/');
+      await page.evaluate((theme) => localStorage.setItem('theme', theme), saved);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', saved);
+    }
+  });
+
+  test('no flash: the theme is set before the page body renders', async ({ page }) => {
+    // A probe script right after <body> records data-theme as the parser reaches
+    // the body, before anything in it can paint.
+    await page.route((url) => url.pathname === '/', async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(
+        '<body>',
+        "<body><script>window.themeAtBody = document.documentElement.getAttribute('data-theme');</script>",
+      );
+      await route.fulfill({ response, body: html });
+    });
+    const themeAtBody = () =>
+      page.evaluate(() => (window as unknown as { themeAtBody: string | null }).themeAtBody);
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    expect(await themeAtBody()).toBe('dark');
+
+    // A saved light choice is applied just as early, even with a dark system.
+    await page.evaluate(() => localStorage.setItem('theme', 'light'));
+    await page.reload();
+    expect(await themeAtBody()).toBe('light');
+  });
+
+  test('still works when localStorage is blocked', async ({ page }) => {
+    const errors = trackErrors(page);
+    // Private modes and strict privacy settings throw on any localStorage access.
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new DOMException('Storage is blocked', 'SecurityError');
+        },
+      });
+    });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await page.getByRole('button', { name: 'Switch to light theme' }).click();
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('toggle shows a focus ring when reached with the keyboard', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.locator('#theme-toggle');
+    // Tab through the header until the toggle has focus.
+    for (let i = 0; i < 20 && !(await toggle.evaluate((el) => el === document.activeElement)); i++) {
+      await page.keyboard.press('Tab');
+    }
+    await expect(toggle).toBeFocused();
+    const outline = await toggle.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+    });
+    expect(outline.style).toBe('solid');
+    expect(outline.width).toBeGreaterThanOrEqual(2);
+  });
+
+  test('shows the moon in light theme and the sun in dark theme', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    const toggle = page.locator('#theme-toggle');
+    await expect(toggle.locator('.icon-moon')).toBeVisible();
+    await expect(toggle.locator('.icon-sun')).toBeHidden();
+
+    await toggle.click();
+    await expect(toggle.locator('.icon-sun')).toBeVisible();
+    await expect(toggle.locator('.icon-moon')).toBeHidden();
+  });
+});
+
+test.describe('theme toggle without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('is hidden, since it could not switch the theme', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./);
+    await expect(page.locator('#theme-toggle')).toBeHidden();
+  });
 });
 
 test.describe('layout and design', () => {
