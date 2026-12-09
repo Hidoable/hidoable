@@ -106,6 +106,35 @@ test.describe('page loads', () => {
     }
     await expect(page.getByLabel(CONTACT.founding.label)).not.toBeChecked();
   });
+
+  test('every form field a screen reader can reach has a label', async ({ page }) => {
+    await page.goto('/');
+    // Hidden inputs and display: none fields are left out of the accessibility tree.
+    const fields = page.locator(
+      '#contact-form :is(input:not([type="hidden"]), select, textarea):visible',
+    );
+    expect(await fields.count()).toBeGreaterThan(5);
+    for (const field of await fields.all()) {
+      await expect(field).toHaveAccessibleName(/\S/);
+    }
+  });
+
+  test('the spam trap is hidden from people, screen readers and the keyboard', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const trap = page.locator('#contact-form input[name="botcheck"]');
+    // Still in the HTML for bots to find and fill.
+    await expect(trap).toHaveCount(1);
+    // display: none, not just moved off-screen, so it's out of the accessibility
+    // tree and the tab order too.
+    await expect(trap).toBeHidden();
+    await expect(trap).toHaveCSS('display', 'none');
+    // Every checkbox a screen reader can find has a name (only the founding one).
+    for (const box of await page.locator('#contact-form').getByRole('checkbox').all()) {
+      await expect(box).toHaveAccessibleName(/\S/);
+    }
+  });
 });
 
 test.describe('contact form delivery', () => {

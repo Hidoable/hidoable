@@ -26,8 +26,10 @@ const { project, path, budget } = CONTACT;
 >
   <input type="hidden" name="access_key" value={accessKey} />
   <input type="hidden" name="subject" value="New enquiry from the website" />
-  <!-- Honeypot: real users never see or fill this. -->
-  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" />
+  <!-- Honeypot: bots fill it, people never see it. display: none (as Web3Forms
+       recommends) also keeps it away from screen readers and the tab order;
+       moving it off-screen left an unlabelled checkbox for them to land on. -->
+  <input type="checkbox" name="botcheck" style="display: none" autocomplete="off" />
 
   <div class="row">
     <label>
@@ -163,12 +165,6 @@ const { project, path, budget } = CONTACT;
   textarea:focus-visible {
     outline: 2px solid var(--accent-ink);
     outline-offset: 1px;
-  }
-  .hp {
-    position: absolute;
-    left: -9999px;
-    opacity: 0;
-    pointer-events: none;
   }
   .actions {
     display: flex;
