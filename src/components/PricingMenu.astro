@@ -14,9 +14,24 @@ const founding = isOfferOpen(OFFER, new Date());
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 const discounted = (n: number) => Math.round((n * (100 - OFFER.discount)) / 100);
 const price = (line: PriceLine) =>
-  line.from !== undefined
-    ? `from ${usd(line.from)}`
-    : `usually ${usd(line.min ?? 0)}–${usd(line.max ?? 0)}`;
+  line.each !== undefined
+    ? `${usd(line.each)} each`
+    : line.from !== undefined
+      ? `from ${usd(line.from)}`
+      : `usually ${usd(line.min ?? 0)}–${usd(line.max ?? 0)}`;
+// Fixed prices ("from" and per-page) get a founding price beside them;
+// custom ranges are covered by the note under the Custom list instead.
+const foundingPrice = (line: PriceLine) => {
+  const base = line.each ?? line.from;
+  if (base === undefined) return undefined;
+  return line.each !== undefined
+    ? `${usd(discounted(base))} each`
+    : usd(discounted(base));
+};
+const groups = [
+  { ...PRICING.templates, extra: PRICING.templates.extraPages },
+  { ...PRICING.custom, extra: undefined },
+];
 ---
 
 <div class="receipt-wrap">
@@ -34,27 +49,35 @@ const price = (line: PriceLine) =>
 
   <div class="receipt__cols">
     {
-      [PRICING.templates, PRICING.custom].map((group) => (
+      groups.map((group) => (
         <section class="receipt__group" aria-labelledby={`price-${group.title.toLowerCase()}`}>
           <h3 id={`price-${group.title.toLowerCase()}`}>{group.title}</h3>
           <p class="receipt__time">{group.time}</p>
-          <ul class="receipt__lines">
-            {group.items.map((line) => (
-              <li class="line">
-                <span class="line__name">{line.name}</span>
-                <span class="line__dots" aria-hidden="true" />
-                <span class="line__price">
-                  {price(line)}
-                  {founding && line.from !== undefined && (
-                    <span class="line__founding" data-founding>
-                      <span class="sr-only">, </span>founding {usd(discounted(line.from))}
-                    </span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {founding && group === PRICING.custom && (
+          {[{ title: undefined, items: group.items }, ...(group.extra ? [group.extra] : [])].map(
+            (list) => (
+              <>
+                {list.title && <h4 class="receipt__sub">{list.title}</h4>}
+                <ul class:list={['receipt__lines', { 'receipt__lines--extra': list.title }]}>
+                  {list.items.map((line) => (
+                    <li class:list={['line', { 'line--detail': line.note }]}>
+                      <span class="line__name">{line.name}</span>
+                      <span class="line__dots" aria-hidden="true" />
+                      <span class="line__price">
+                        {price(line)}
+                        {founding && foundingPrice(line) && (
+                          <span class="line__founding" data-founding>
+                            <span class="sr-only">, </span>founding {foundingPrice(line)}
+                          </span>
+                        )}
+                      </span>
+                      {line.note && <span class="line__text">{line.note}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ),
+          )}
+          {founding && group.title === PRICING.custom.title && (
             <p class="receipt__founding-note" data-founding>
               {PRICING.foundingCustomNote}
             </p>
@@ -231,6 +254,21 @@ const price = (line: PriceLine) =>
     margin-top: 0.2rem;
     font-size: 0.92rem;
     color: var(--text-muted);
+  }
+
+  .receipt__sub {
+    margin-top: 1.4rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-ink);
+  }
+  .receipt__sub + .receipt__lines {
+    margin-top: 0.6rem;
   }
 
   .receipt__founding-note {

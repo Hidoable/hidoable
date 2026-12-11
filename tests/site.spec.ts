@@ -726,7 +726,7 @@ test.describe('pricing', () => {
     ] as const) {
       const block = pricing.getByRole('region', { name: title });
       await expect(block).toContainText(group.time);
-      const lines = block.locator('.line');
+      const lines = block.locator('.receipt__lines:not(.receipt__lines--extra) > .line');
       await expect(lines).toHaveCount(group.items.length);
       for (const [i, item] of group.items.entries()) {
         await expect(lines.nth(i).locator('.line__name')).toHaveText(item.name);
@@ -743,10 +743,17 @@ test.describe('pricing', () => {
     await page.clock.install({ time: new Date('2026-12-01T12:00:00') });
     await page.goto('/');
     const templates = page.locator('#pricing').getByRole('region', { name: 'Templates' });
-    const tags = templates.locator('.line__founding');
+    const tags = templates.locator('.receipt__lines:not(.receipt__lines--extra) .line__founding');
     await expect(tags).toHaveCount(PRICING.templates.items.length);
     for (const [i, item] of PRICING.templates.items.entries()) {
       await expect(tags.nth(i)).toContainText(usd(founding(item.from!)));
+    }
+    // Extra pages get a founding price per page too.
+    const extraTags = templates.locator('.receipt__lines--extra .line__founding');
+    const extras = PRICING.templates.extraPages.items;
+    await expect(extraTags).toHaveCount(extras.length);
+    for (const [i, item] of extras.entries()) {
+      await expect(extraTags.nth(i)).toContainText(`founding ${usd(founding(item.each!))} each`);
     }
     await expect(page.locator('#pricing')).toContainText(PRICING.foundingCustomNote);
     // Reads as one phrase: "from $500, founding $400".
@@ -755,6 +762,32 @@ test.describe('pricing', () => {
     await expect(templates.locator('.line__price').first()).toHaveText(
       new RegExp(`from ${escape(usd(first))}\\s*, founding ${escape(usd(founding(first)))}`),
     );
+  });
+
+  test('lists extra page prices under templates, from the data', async ({ page }) => {
+    await page.goto('/');
+    const templates = page.locator('#pricing').getByRole('region', { name: 'Templates' });
+    const { extraPages } = PRICING.templates;
+    await expect(templates.getByRole('heading', { level: 4, name: extraPages.title })).toBeVisible();
+    const lines = templates.locator('.receipt__lines--extra > .line');
+    await expect(lines).toHaveCount(extraPages.items.length);
+    for (const [i, item] of extraPages.items.entries()) {
+      await expect(lines.nth(i).locator('.line__name')).toHaveText(item.name);
+      await expect(lines.nth(i).locator('.line__price')).toContainText(`${usd(item.each!)} each`);
+    }
+    // The prices agreed for #46: $100 for a new page, $60 for one reusing a layout.
+    expect(extraPages.items.map((item) => item.each)).toEqual([100, 60]);
+  });
+
+  test('lists the website revamp under custom, with what it is', async ({ page }) => {
+    await page.goto('/');
+    const custom = page.locator('#pricing').getByRole('region', { name: 'Custom' });
+    const revamp = custom.locator('.line').filter({ hasText: 'Website revamp' });
+    await expect(revamp).toHaveCount(1);
+    await expect(revamp.locator('.line__price')).toContainText('usually $800–$2,500');
+    await expect(revamp.locator('.line__text')).toContainText('Squarespace');
+    // Custom ranges don't get a per-line founding price; the note covers them.
+    await expect(revamp.locator('.line__founding')).toHaveCount(0);
   });
 
   test('drops founding prices after the offer ends', async ({ page }) => {

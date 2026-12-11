@@ -170,8 +170,16 @@ export const PROCESS: ProcessStep[] = [
 
 // Pricing menu. Prices in whole US dollars. Template prices are "from",
 // custom prices are a typical range; the founding discount (OFFER) is applied
-// on top while the offer is open (see PricingMenu.astro).
-export type PriceLine = { name: string; from?: number; min?: number; max?: number };
+// on top while the offer is open (see PricingMenu.astro). `each` is a per-unit
+// price (extra pages); `note` is a short line shown under the name.
+export type PriceLine = {
+  name: string;
+  from?: number;
+  min?: number;
+  max?: number;
+  each?: number;
+  note?: string;
+};
 
 export const PRICING = {
   eyebrow: 'Pricing',
@@ -185,12 +193,26 @@ export const PRICING = {
       { name: 'Web app', from: 3500 },
       { name: 'Mobile app', from: 5000 },
     ] as PriceLine[],
+    // Template websites and blogs include 5 pages; these are for more.
+    extraPages: {
+      title: 'Extra pages',
+      items: [
+        { name: 'New page', each: 100 },
+        { name: 'Page that reuses one of your layouts', each: 60 },
+      ] as PriceLine[],
+    },
   },
   custom: {
     title: 'Custom',
     time: 'Usually 4–8 weeks',
     items: [
       { name: 'Website', min: 1500, max: 5000 },
+      {
+        name: 'Website revamp',
+        min: 800,
+        max: 2500,
+        note: 'A fresh design for your Squarespace, Wix or similar site, in about 2–4 weeks.',
+      },
       { name: 'Blog', min: 2000, max: 5000 },
       { name: 'Web app', min: 6000, max: 20000 },
       { name: 'Mobile app', min: 8000, max: 25000 },
@@ -221,8 +243,11 @@ export const PRICING = {
   foundingCustomNote: `Founding clients get ${OFFER.discount}% off custom builds too.`,
   notes: [
     'Template builds include up to 5 pages (or core screens) and 2 rounds of revisions.',
+    'Pages added after the quote are priced the same per page and confirmed in writing first.',
+    'Prices assume you provide the final text. Writing it for you is quoted separately.',
     'Your final price is confirmed in a written quote after our first call.',
     'Work beyond a care plan’s included time is billed separately.',
     'Prices don’t include hosting, domain or app store fees (Apple charges $99/year for a developer account, Google Play a one-time $25).',
+    'A website revamp stays on your current platform, and its plan fees stay with you.',
   ],
 };
