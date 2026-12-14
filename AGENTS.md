@@ -4,7 +4,7 @@ Guidance for AI coding agents (and humans) working in this repo. Follow it unles
 
 ## Project at a glance
 
-- **Doable** (hidoable.com): single-page freelance studio site. Repo: `TheSoulPad/hidoable`.
+- **Doable** (hidoable.com): single-page freelance studio site. Repo: `Hidoable/hidoable`.
 - **Stack:** Astro (static output), no UI framework, plain CSS. Node version is pinned in `.nvmrc` (use `fnm use` / `nvm use`).
 - **Where things live:** copy in `src/consts.ts`; environment variables in a local `.env` (template: `.env.example`, schema in `astro.config.mjs`); design tokens (colors, spacing) as CSS variables at the top of `src/styles/global.css`; layout in `src/layouts/Base.astro`.
 - **Work is tracked in GitHub issues** with labels: `setup`, `design`, `content`, `feature`, `seo`, `performance`, `accessibility`, `deploy`.
