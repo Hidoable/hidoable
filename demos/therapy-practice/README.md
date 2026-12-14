@@ -67,7 +67,7 @@ in the [TinaCMS workflow guide](../../docs/tinacms-workflow.md).
 ### One-time setup (owner)
 
 1. Create the branch from `main`: `git push origin origin/main:refs/heads/demo-content`
-2. In TinaCloud, create a project for `TheSoulPad/hidoable`. Under
+2. In TinaCloud, create a project for `Hidoable/hidoable`. Under
    Configuration, then Advanced Settings, set **Path To Tina Config** to
    `demos/therapy-practice`. Make sure `demo-content` is indexed.
 3. In the demo's Netlify site, set the **production branch** to
