@@ -28,7 +28,7 @@ export const ABOUT = {
   eyebrow: 'About us',
   heading: 'The people behind Doable',
   intro:
-    'We’re builders who love turning someone’s idea into something real. We bring years of front-end craft, back-end architecture and project planning to every project. We like to ask the big questions first, then sweat the details until it just works.',
+    'We’re builders who love turning an idea into something real. No stage of development is daunting. Whether you only have a sketch or a full app or website that needs a revamp, we get it done. We bring years of front-end craft, back-end architecture and project planning to every project. We like to ask the big questions first, then sweat the details until it just works.',
   teamEyebrow: 'Our people',
   teamHeading: 'Meet the team',
   ctaEyebrow: 'Work with us',
