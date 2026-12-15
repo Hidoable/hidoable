@@ -40,12 +40,15 @@ export const ABOUT = {
 // One profile per person, shown as alternating rows on /about, in this order
 // (the founder first). `photo` names an image in src/assets/team/ without its
 // extension (e.g. 'kala' for kala.jpg); until that file exists, a stand-in
-// with the person's initials is shown. Leave `linkedin` empty to hide the icon.
+// with the person's initials is shown. Photos are cropped to 4:5 around the
+// center; set `photoPosition` (a CSS object-position, e.g. 'center 25%') to
+// move the crop. Leave `linkedin` empty to hide the icon.
 export type TeamMember = {
   name: string;
   role: string;
   photo: string;
   photoAlt: string;
+  photoPosition?: string;
   linkedin: string;
   skills: string[];
   education: string[];
@@ -77,9 +80,10 @@ const LOREM_QA = [
 export const TEAM: TeamMember[] = [
   {
     name: 'Kala Severe',
-    role: 'Founder · Lorem ipsum',
+    role: 'Founder and CEO',
     photo: 'kala',
-    photoAlt: 'Kala Severe',
+    photoAlt: 'Kala Severe, smiling, in a black top',
+    photoPosition: 'center 25%', // tall photo: keep her hair clear of the tape
     linkedin: '',
     skills: ['Lorem ipsum', 'Dolor sit', 'Consectetur', 'Adipiscing'],
     education: ['Lorem ipsum dolor, Sit Amet University'],

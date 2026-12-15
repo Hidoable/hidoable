@@ -44,6 +44,7 @@ const slug = member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
           widths={[320, 480, 640]}
           sizes="(min-width: 48rem) 18rem, 80vw"
           class="profile__img"
+          style={member.photoPosition ? `object-position: ${member.photoPosition}` : undefined}
         />
       ) : (
         <div class="profile__img profile__standin" role="img" aria-label={`${member.photoAlt} (photo coming soon)`}>
