@@ -15,7 +15,90 @@ export const NAV = [
   { href: '#process', label: 'How we work' },
   { href: '#offer', label: 'Founding offer' },
   { href: '#pricing', label: 'Pricing' },
+  { href: '/about', label: 'About' },
   { href: '#contact', label: 'Contact' },
+];
+
+// About page (/about). PLACEHOLDER copy: the lorem ipsum below is a stand-in
+// until the real bios, Q&A and photos arrive.
+export const ABOUT = {
+  title: 'About us — Doable',
+  description:
+    'Meet the people behind Doable, the indie software studio building websites and mobile apps.',
+  eyebrow: 'About us',
+  heading: 'The people behind Doable',
+  intro:
+    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam.',
+  teamEyebrow: 'Our people',
+  teamHeading: 'Meet the team',
+  ctaEyebrow: 'Work with us',
+  ctaHeading: 'Ready to make your idea doable?',
+  ctaText:
+    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tell us what you have in mind and we’ll get back to you.',
+};
+
+// One profile per person, shown as alternating rows on /about, in this order
+// (the founder first). `photo` names an image in src/assets/team/ without its
+// extension (e.g. 'kala' for kala.jpg); until that file exists, a stand-in
+// with the person's initials is shown. Leave `linkedin` empty to hide the icon.
+export type TeamMember = {
+  name: string;
+  role: string;
+  photo: string;
+  photoAlt: string;
+  linkedin: string;
+  skills: string[];
+  education: string[];
+  certifications: string[];
+  bio: string[];
+  qa: { q: string; a: string }[];
+};
+
+const LOREM_BIO = [
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet. Donec ullamcorper nulla non metus auctor fringilla.',
+  'Cras mattis consectetur purus sit amet fermentum. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper, nullam quis risus eget urna mollis ornare vel eu leo.',
+];
+
+const LOREM_QA = [
+  {
+    q: 'What’s the first thing you ask when someone brings you an idea?',
+    a: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean lacinia bibendum nulla sed consectetur.',
+  },
+  {
+    q: 'What part of a project do you enjoy most?',
+    a: 'Donec sed odio dui. Nulla vitae elit libero, a pharetra augue. Etiam porta sem malesuada magna mollis euismod.',
+  },
+  {
+    q: 'What do you do when you’re not building things?',
+    a: 'Maecenas sed diam eget risus varius blandit sit amet non magna. Curabitur blandit tempus porttitor.',
+  },
+];
+
+export const TEAM: TeamMember[] = [
+  {
+    name: 'Kala Severe',
+    role: 'Founder · Lorem ipsum',
+    photo: 'kala',
+    photoAlt: 'Kala Severe',
+    linkedin: '',
+    skills: ['Lorem ipsum', 'Dolor sit', 'Consectetur', 'Adipiscing'],
+    education: ['Lorem ipsum dolor, Sit Amet University'],
+    certifications: ['Lorem ipsum certification', 'Dolor sit amet course'],
+    bio: LOREM_BIO,
+    qa: LOREM_QA,
+  },
+  {
+    name: 'Carl Severe',
+    role: 'Lorem ipsum dolor',
+    photo: 'carl',
+    photoAlt: 'Carl Severe',
+    linkedin: '',
+    skills: ['Lorem ipsum', 'Dolor sit', 'Consectetur', 'Adipiscing'],
+    education: ['Lorem ipsum dolor, Sit Amet University'],
+    certifications: ['Lorem ipsum certification', 'Dolor sit amet course'],
+    bio: LOREM_BIO,
+    qa: LOREM_QA,
+  },
 ];
 
 // What we build, and what each one looks like for personal and business clients.

@@ -25,7 +25,12 @@ import { SITE, NAV } from '../consts';
     <nav aria-label="Main" id="main-nav">
       <ul>
         {NAV.map((item) => (
-          <li><a href={item.href.startsWith('#') ? `/${item.href}` : item.href}>{item.label}</a></li>
+          <li>
+            <a
+              href={item.href.startsWith('#') ? `/${item.href}` : item.href}
+              aria-current={item.href === Astro.url.pathname.replace(/\/$/, '') ? 'page' : undefined}
+            >{item.label}</a>
+          </li>
         ))}
       </ul>
     </nav>
@@ -83,6 +88,11 @@ import { SITE, NAV } from '../consts';
   }
   nav a:hover {
     color: var(--text);
+  }
+  /* The page you're on (e.g. About): full-strength text with a butter underline. */
+  nav a[aria-current='page'] {
+    color: var(--text);
+    background: linear-gradient(var(--sun), var(--sun)) left bottom / 100% 35% no-repeat;
   }
   .menu-toggle {
     display: none;

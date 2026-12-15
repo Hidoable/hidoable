@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { CONTACT, NAV, OFFER, PRICING } from '../src/consts';
+import { ABOUT, CONTACT, NAV, OFFER, PRICING, TEAM } from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
 const HEADLINE = "Got an idea? Let's make it doable.";
@@ -1171,5 +1171,100 @@ test.describe('mobile menu without JavaScript', () => {
     }
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(375);
+  });
+});
+
+test.describe('about page', () => {
+  test('renders the team in order, founder first, without errors', async ({ page }) => {
+    const errors = trackErrors(page);
+    const response = await page.goto('/about');
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle(ABOUT.title);
+    await expect(page.getByRole('heading', { level: 1, name: ABOUT.heading })).toBeAttached();
+
+    const names = page.locator('.profile__name');
+    await expect(names).toHaveCount(TEAM.length);
+    for (const [i, member] of TEAM.entries()) {
+      await expect(names.nth(i)).toContainText(member.name);
+    }
+    await expect(names.first()).toContainText('Kala Severe');
+    expect(errors).toEqual([]);
+  });
+
+  test('every profile shows a photo, role, skills, credentials, bio and Q&A', async ({ page }) => {
+    await page.goto('/about');
+    for (const member of TEAM) {
+      const profile = page.getByRole('article', { name: member.name });
+      await expect(profile).toBeVisible();
+      // A real photo or the initials stand-in, either way with an accessible name.
+      await expect(profile.getByRole('img', { name: new RegExp(member.photoAlt) })).toBeVisible();
+      await expect(profile.getByText(member.role, { exact: true })).toBeVisible();
+      const skills = profile.getByRole('list', { name: 'Skills' }).getByRole('listitem');
+      await expect(skills).toHaveCount(member.skills.length);
+      if (member.education.length) {
+        await expect(profile.getByRole('heading', { name: 'Education' })).toBeVisible();
+      }
+      if (member.certifications.length) {
+        await expect(profile.getByRole('heading', { name: 'Certifications' })).toBeVisible();
+      }
+      await expect(profile.getByText(member.bio[0])).toBeVisible();
+      const firstName = member.name.split(' ')[0];
+      await expect(profile.getByRole('heading', { name: `Q&A with ${firstName}` })).toBeVisible();
+      await expect(profile.locator('dt')).toHaveCount(member.qa.length);
+      // LinkedIn icon only when a profile URL is set.
+      await expect(profile.getByRole('link', { name: /LinkedIn/ })).toHaveCount(member.linkedin ? 1 : 0);
+    }
+  });
+
+  test('rows alternate sides on desktop and stack on a phone', async ({ page }) => {
+    const sides = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('.profile')].map((row) => {
+          const photo = row.querySelector('.profile__photo')!.getBoundingClientRect();
+          const body = row.querySelector('.profile__body')!.getBoundingClientRect();
+          return { photoLeft: photo.left < body.left, photoAbove: photo.bottom <= body.top };
+        }),
+      );
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/about');
+    const desktop = await sides();
+    desktop.forEach((row, i) => expect(row.photoLeft, `row ${i} photo side`).toBe(i % 2 === 0));
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    const phone = await sides();
+    phone.forEach((row, i) => expect(row.photoAbove, `row ${i} photo above`).toBe(true));
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(375);
+  });
+
+  test('header and footer link to it, and the header marks it as the current page', async ({ page }) => {
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'About us' }))
+      .toHaveAttribute('href', '/about');
+    await expect(nav.getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current');
+
+    await nav.getByRole('link', { name: 'About' }).click();
+    await expect(page).toHaveURL(/\/about\/?$/);
+    await expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+    // Section links still lead back to the home page.
+    await expect(nav.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/#pricing');
+  });
+
+  test('ends with a call to action that goes to the contact form', async ({ page }) => {
+    await page.goto('/about');
+    await page.getByRole('link', { name: 'Start a project' }).click();
+    await expect(page).toHaveURL(/\/#contact$/);
+    await expect(page.locator('#contact')).toBeInViewport();
+  });
+
+  test('photos sit still with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/about');
+    const transforms = await page.evaluate(() =>
+      [...document.querySelectorAll('.profile__photo')].map((el) => getComputedStyle(el).transform),
+    );
+    for (const t of transforms) expect(t).toBe('none');
   });
 });
