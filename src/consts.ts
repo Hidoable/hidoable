@@ -33,8 +33,6 @@ export const ABOUT = {
   teamHeading: 'Meet the team',
   ctaEyebrow: 'Work with us',
   ctaHeading: 'Ready to make your idea doable?',
-  ctaText:
-    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Tell us what you have in mind and we’ll get back to you.',
 };
 
 // One profile per person, shown as alternating rows on /about, in this order
