@@ -89,7 +89,7 @@ export const TEAM: TeamMember[] = [
   },
   {
     name: 'Carl Severe',
-    role: 'Lorem ipsum dolor',
+    role: 'CTO',
     photo: 'carl',
     photoAlt: 'Carl Severe, smiling in glasses and a dark jacket',
     linkedin: '',
