@@ -86,8 +86,14 @@ export const TEAM: TeamMember[] = [
     photoPosition: 'center 25%', // tall photo: keep her hair clear of the tape
     linkedin: '',
     skills: ['Lorem ipsum', 'Dolor sit', 'Consectetur', 'Adipiscing'],
-    education: ['Lorem ipsum dolor, Sit Amet University'],
-    certifications: ['Lorem ipsum certification', 'Dolor sit amet course'],
+    education: [
+      'Teachers College, Columbia University: MA in Education Policy and Social Analysis (2011)',
+      'Tufts University: BA in English Literature and Biological Sciences (2009)',
+    ],
+    certifications: [
+      'UC San Diego Extended Studies: Project Management Boot Camp Certificate (2024)',
+      'DigitalCrafts: Full Stack Immersive Program (2017)',
+    ],
     bio: LOREM_BIO,
     qa: LOREM_QA,
   },
