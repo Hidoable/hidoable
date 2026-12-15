@@ -28,7 +28,7 @@ export const ABOUT = {
   eyebrow: 'About us',
   heading: 'The people behind Doable',
   intro:
-    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam.',
+    'We’re builders who love turning someone’s idea into something real. We bring years of front-end craft, back-end architecture and project planning to every project. We like to ask the big questions first, then sweat the details until it just works.',
   teamEyebrow: 'Our people',
   teamHeading: 'Meet the team',
   ctaEyebrow: 'Work with us',
