@@ -85,7 +85,7 @@ export const TEAM: TeamMember[] = [
     photoAlt: 'Kala Severe, smiling, in a black top',
     photoPosition: 'center 25%', // tall photo: keep her hair clear of the tape
     linkedin: 'https://www.linkedin.com/in/kala-severe-970a3b31/',
-    skills: ['Lorem ipsum', 'Dolor sit', 'Consectetur', 'Adipiscing'],
+    skills: ['Front-end development', 'React.js', 'Project management', 'Product management'],
     education: [
       'Teachers College, Columbia University: MA in Education Policy and Social Analysis (2011)',
       'Tufts University: BA in English Literature and Biological Sciences (2009)',
@@ -102,7 +102,7 @@ export const TEAM: TeamMember[] = [
     role: 'CTO',
     photo: 'carl',
     photoAlt: 'Carl Severe, smiling in glasses and a dark jacket',
-    linkedin: '',
+    linkedin: 'https://www.linkedin.com/in/carl-s-severe-384961129/',
     skills: ['Back-end development', 'Full-stack development', 'Node.js', 'Software architecture'],
     education: ['Brandeis University: BA in Chemistry, minor in Computer Science (2011–2016)'],
     certifications: ['DigitalCrafts: Full Stack Web Development (2017)'],
