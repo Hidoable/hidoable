@@ -153,13 +153,6 @@ const slug = member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     .profile--flip .profile__photo {
       order: 1;
     }
-    /* Keep the photo in view while reading a long bio. */
-    .profile__photo {
-      max-width: 18rem;
-      justify-self: center;
-      position: sticky;
-      top: 6rem;
-    }
   }
 
   /* Photo as a sheet of paper taped to the page: sharp corners, an offset
@@ -178,6 +171,16 @@ const slug = member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   }
   .profile:hover .profile__photo {
     transform: none;
+  }
+  /* Desktop: a larger photo that stays in view while reading a long bio.
+     Must come after the base rule above so it wins. */
+  @media (min-width: 48rem) {
+    .profile__photo {
+      max-width: 18rem;
+      justify-self: center;
+      position: sticky;
+      top: 6rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .profile__photo,

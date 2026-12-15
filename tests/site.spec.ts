@@ -1230,6 +1230,14 @@ test.describe('about page', () => {
     await page.goto('/about');
     const desktop = await sides();
     desktop.forEach((row, i) => expect(row.photoLeft, `row ${i} photo side`).toBe(i % 2 === 0));
+    // Desktop photos are full size (18rem) and stay in view while scrolling.
+    const photoStyles = await page.evaluate(() =>
+      [...document.querySelectorAll('.profile__photo')].map((el) => {
+        const style = getComputedStyle(el);
+        return { position: style.position, maxWidth: style.maxWidth };
+      }),
+    );
+    for (const style of photoStyles) expect(style).toEqual({ position: 'sticky', maxWidth: '288px' });
 
     await page.setViewportSize({ width: 375, height: 812 });
     const phone = await sides();
