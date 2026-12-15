@@ -91,13 +91,29 @@ export const TEAM: TeamMember[] = [
     name: 'Carl Severe',
     role: 'Lorem ipsum dolor',
     photo: 'carl',
-    photoAlt: 'Carl Severe',
+    photoAlt: 'Carl Severe, smiling in glasses and a dark jacket',
     linkedin: '',
     skills: ['Lorem ipsum', 'Dolor sit', 'Consectetur', 'Adipiscing'],
-    education: ['Lorem ipsum dolor, Sit Amet University'],
+    education: [
+      'Brandeis University: BA in Chemistry, minor in Computer Science (2011–2016)',
+      'DigitalCrafts: Full Stack Web Development (2017)',
+    ],
     certifications: ['Lorem ipsum certification', 'Dolor sit amet course'],
     bio: LOREM_BIO,
-    qa: LOREM_QA,
+    qa: [
+      {
+        q: 'What’s the first thing you ask when someone brings you an idea?',
+        a: '“Who’s your target audience?” Before writing a line of code, I want the client and me to be aligned on who we’re really building for and how well we understand them: what they need, and how the software can meet those needs. That’s the first of many steps toward building something genuinely useful.',
+      },
+      {
+        q: 'What part of a project do you enjoy most?',
+        a: 'The moment the systems I’ve built start meshing with one another. There’s a point where the pieces stop being separate parts and start working harmoniously as one, and that you can hand someone something that just works. It’s a feeling that isn’t limited to building software.',
+      },
+      {
+        q: 'What do you do when you’re not building things?',
+        a: 'Building different things. I’m usually tinkering on a game in Godot, sculpting in Blender, sketching in Procreate, or making music in Mixcraft. Even as a kid, I loved seeing different kinds of creativity come together to make something whole. I’m also deep into games like Noita, Hollow Knight: Silksong, The Legend of Zelda: Majora’s Mask, and Splatoon 3. Chatting it up with my wife, working out, and playing with our pets round out the day.',
+      },
+    ],
   },
 ];
 
