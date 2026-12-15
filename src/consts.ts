@@ -80,7 +80,9 @@ export const TEAM: TeamMember[] = [
       'UC San Diego Extended Studies: Project Management Boot Camp Certificate (2024)',
       'DigitalCrafts: Full Stack Immersive Program (2017)',
     ],
-    bio: LOREM_BIO,
+    bio: [
+      'Kala is a builder and dreamer driven to create the next iconic, accessible experience capable of captivating minds for generations. A strong ethical mindset drives her actions, both in the workplace and outside. With more than 8 years of web development experience, she always strives for growth and never stops learning.',
+    ],
     qa: [
       {
         q: 'What’s the first thing you ask when someone brings you an idea?',
