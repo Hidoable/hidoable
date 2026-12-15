@@ -84,7 +84,7 @@ export const TEAM: TeamMember[] = [
     photo: 'kala',
     photoAlt: 'Kala Severe, smiling, in a black top',
     photoPosition: 'center 25%', // tall photo: keep her hair clear of the tape
-    linkedin: '',
+    linkedin: 'https://www.linkedin.com/in/kala-severe-970a3b31/',
     skills: ['Lorem ipsum', 'Dolor sit', 'Consectetur', 'Adipiscing'],
     education: [
       'Teachers College, Columbia University: MA in Education Policy and Social Analysis (2011)',
