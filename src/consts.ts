@@ -92,7 +92,7 @@ export const TEAM: TeamMember[] = [
       },
       {
         q: 'What do you do when you’re not building things?',
-        a: 'Snuggling with my cat Jujubi watching horror movies. I stay active through yoga, spinning, and long walks through the city. Attending EDM (electronic dance music) festivals is one of my top hobbies, along with writing fiction, playing video games, and crafting.',
+        a: 'Snuggling with my cat Jujubi watching horror movies. I stay active through yoga, spinning, and long walks through the city. Attending EDM (electronic dance music) festivals is one of my top hobbies, along with writing fiction, and playing video games like the Resident Evil and Final Fantasy Series, Baldur’s Gate III, and Fortnite. I also like crafting, traveling, and lounging at the beach.',
       },
     ],
   },
