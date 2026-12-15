@@ -6,7 +6,10 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="container footer__inner">
     <p>© {year} {SITE.name}</p>
-    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="/about">About us</a>
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    </nav>
   </div>
 </footer>
 
@@ -22,6 +25,11 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem 1rem;
+  }
+  .footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
   }
   a {
     text-decoration: none;

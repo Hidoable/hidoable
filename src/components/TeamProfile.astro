@@ -1,0 +1,327 @@
+---
+// One person's row on the About page: a taped "paper" photo beside their
+// name, role, skills, education, certifications, bio and a short Q&A.
+// `flip` puts the photo on the right on desktop, so rows alternate down the
+// page; on phones every row stacks photo first.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { TeamMember } from '../consts';
+
+interface Props {
+  member: TeamMember;
+  flip?: boolean;
+}
+
+const { member, flip = false } = Astro.props;
+
+// Real photos live in src/assets/team/<photo>.(jpg|jpeg|png|webp). Until one
+// is added, a stand-in with the person's initials is shown instead.
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/team/*.{jpg,jpeg,png,webp}',
+  { eager: true },
+);
+const photo = Object.entries(photos).find(([path]) =>
+  new RegExp(`/${member.photo}\\.[a-z]+$`, 'i').test(path),
+)?.[1].default;
+
+const initials = member.name
+  .split(/\s+/)
+  .map((part) => part[0])
+  .join('')
+  .slice(0, 2)
+  .toUpperCase();
+const firstName = member.name.split(/\s+/)[0];
+const slug = member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+
+<article class:list={['profile', { 'profile--flip': flip }]} aria-labelledby={`${slug}-name`}>
+  <figure class="profile__photo">
+    {
+      photo ? (
+        <Image
+          src={photo}
+          alt={member.photoAlt}
+          widths={[320, 480, 640]}
+          sizes="(min-width: 48rem) 18rem, 80vw"
+          class="profile__img"
+          style={member.photoPosition ? `object-position: ${member.photoPosition}` : undefined}
+        />
+      ) : (
+        <div class="profile__img profile__standin" role="img" aria-label={`${member.photoAlt} (photo coming soon)`}>
+          <span aria-hidden="true">{initials}</span>
+        </div>
+      )
+    }
+    <span class="profile__tape" aria-hidden="true"></span>
+  </figure>
+
+  <div class="profile__body">
+    <header class="profile__head">
+      <h3 class="profile__name" id={`${slug}-name`}>
+        {member.name}
+        {
+          member.linkedin && (
+            <a class="profile__link" href={member.linkedin} rel="noopener noreferrer" target="_blank">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.2 1.5-2.2 3V21h-4V9Z"
+                />
+              </svg>
+              <span class="sr-only">{member.name} on LinkedIn (opens in a new tab)</span>
+            </a>
+          )
+        }
+      </h3>
+      <p class="profile__role"><span class="hl">{member.role}</span></p>
+    </header>
+
+    {
+      member.skills.length > 0 && (
+        <ul class="profile__skills" aria-label="Skills">
+          {member.skills.map((skill) => (
+            <li class="tag">{skill}</li>
+          ))}
+        </ul>
+      )
+    }
+
+    <div class="profile__creds">
+      {
+        member.education.length > 0 && (
+          <div>
+            <h4>Education</h4>
+            <ul>
+              {member.education.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      {
+        member.certifications.length > 0 && (
+          <div>
+            <h4>Certifications</h4>
+            <ul>
+              {member.certifications.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+
+    {
+      member.bio.length > 0 && (
+        <div class="profile__bio">
+          {member.bio.map((para) => <p>{para}</p>)}
+        </div>
+      )
+    }
+
+    {
+      member.qa.length > 0 && (
+        <section class="profile__qa card" aria-labelledby={`${slug}-qa`}>
+          <h4 id={`${slug}-qa`}>Q&amp;A with {firstName}</h4>
+          <dl>
+            {member.qa.map(({ q, a }) => (
+              <>
+                <dt>{q}</dt>
+                <dd>{a}</dd>
+              </>
+            ))}
+          </dl>
+        </section>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .profile {
+    display: grid;
+    gap: 2rem 3rem;
+    align-items: start;
+  }
+  .profile + :global(.profile) {
+    margin-top: clamp(3.5rem, 8vw, 6rem);
+  }
+  @media (min-width: 48rem) {
+    .profile {
+      grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    }
+    .profile--flip {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+    }
+    .profile--flip .profile__photo {
+      order: 1;
+    }
+  }
+
+  /* Photo as a sheet of paper taped to the page: sharp corners, an offset
+     outline like the buttons, a slight tilt that straightens on hover. */
+  .profile__photo {
+    position: relative;
+    margin: 0 12px 12px 0;
+    max-width: 13rem; /* phones: big enough to recognize, small enough to see the name */
+    width: 100%;
+    justify-self: start;
+    transform: rotate(-2deg);
+    transition: transform 0.2s ease;
+  }
+  .profile--flip .profile__photo {
+    transform: rotate(2deg);
+  }
+  .profile:hover .profile__photo {
+    transform: none;
+  }
+  /* Desktop: a larger photo that stays in view while reading a long bio.
+     Must come after the base rule above so it wins. */
+  @media (min-width: 48rem) {
+    .profile__photo {
+      max-width: 18rem;
+      justify-self: center;
+      position: sticky;
+      top: 6rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .profile__photo,
+    .profile--flip .profile__photo,
+    .profile:hover .profile__photo {
+      transform: none;
+      transition: none;
+    }
+  }
+  .profile__img {
+    display: block;
+    width: 100%;
+    height: auto; /* override the image's height attribute so the 4:5 crop wins */
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border: 1.5px solid var(--paper-line);
+    box-shadow:
+      5px 5px 0 var(--surface),
+      7px 7px 0 var(--paper-line),
+      10px 10px 0 var(--paper-sheet),
+      12px 12px 0 var(--paper-line);
+  }
+  .profile__standin {
+    display: grid;
+    place-items: center;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        transparent 0 14px,
+        color-mix(in srgb, var(--accent) 14%, transparent) 14px 16px
+      ),
+      var(--accent-2-soft);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(3rem, 9vw, 4.5rem);
+    letter-spacing: -0.04em;
+    color: var(--accent-2-ink);
+  }
+  .profile__tape {
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    width: 5.5rem;
+    height: 1.5rem;
+    translate: -50% 0;
+    rotate: 4deg;
+    background: var(--paper-sheet);
+    opacity: 0.85;
+  }
+
+  .profile__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+  .profile__name {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    letter-spacing: -0.03em;
+  }
+  .profile__link {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1.5px solid var(--paper-line);
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .profile__link:hover {
+    background: var(--paper-sheet);
+  }
+  .profile__role {
+    margin-top: 0.4rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  .profile__skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .profile__creds {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.25rem 2rem;
+  }
+  .profile__creds:empty {
+    display: none;
+  }
+  h4 {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+  }
+  .profile__creds ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .profile__bio {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 40rem;
+  }
+
+  .profile__qa {
+    max-width: 40rem;
+  }
+  .profile__qa dl {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .profile__qa dt {
+    font-weight: 600;
+  }
+  .profile__qa dt:not(:first-child) {
+    margin-top: 0.75rem;
+  }
+  .profile__qa dd {
+    margin: 0;
+    color: var(--text-muted);
+  }
+</style>

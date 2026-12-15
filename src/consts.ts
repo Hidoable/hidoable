@@ -15,7 +15,107 @@ export const NAV = [
   { href: '#process', label: 'How we work' },
   { href: '#offer', label: 'Founding offer' },
   { href: '#pricing', label: 'Pricing' },
+  { href: '/about', label: 'About' },
   { href: '#contact', label: 'Contact' },
+];
+
+// About page (/about).
+export const ABOUT = {
+  title: 'About us — Doable',
+  description:
+    'Meet the people behind Doable, the indie software studio building websites and mobile apps.',
+  eyebrow: 'About us',
+  heading: 'The people behind Doable',
+  intro:
+    'We’re builders who love turning an idea into something real. No stage of development is daunting. Whether you only have a sketch or a full app or website that needs a revamp, we get it done. We bring years of front-end craft, back-end architecture and project planning to every project. We like to ask the big questions first, then sweat the details until it just works.',
+  teamEyebrow: 'Our people',
+  teamHeading: 'Meet the team',
+  ctaEyebrow: 'Work with us',
+  ctaHeading: 'Ready to make your idea doable?',
+};
+
+// One profile per person, shown as alternating rows on /about, in this order
+// (the founder first). `photo` names an image in src/assets/team/ without its
+// extension (e.g. 'kala' for kala.jpg); until that file exists, a stand-in
+// with the person's initials is shown. Photos are cropped to 4:5 around the
+// center; set `photoPosition` (a CSS object-position, e.g. 'center 25%') to
+// move the crop. Leave `linkedin` empty to hide the icon.
+export type TeamMember = {
+  name: string;
+  role: string;
+  photo: string;
+  photoAlt: string;
+  photoPosition?: string;
+  linkedin: string;
+  skills: string[];
+  education: string[];
+  certifications: string[];
+  bio: string[];
+  qa: { q: string; a: string }[];
+};
+
+
+
+export const TEAM: TeamMember[] = [
+  {
+    name: 'Kala Severe',
+    role: 'Founder and CEO',
+    photo: 'kala',
+    photoAlt: 'Kala Severe, smiling, in a black top',
+    photoPosition: 'center 25%', // tall photo: keep her hair clear of the tape
+    linkedin: 'https://www.linkedin.com/in/kala-severe-970a3b31/',
+    skills: ['Front-end development', 'React.js', 'Project management', 'Product management'],
+    education: [
+      'Teachers College, Columbia University: MA in Education Policy and Social Analysis (2011)',
+      'Tufts University: BA in English Literature and Biological Sciences (2009)',
+    ],
+    certifications: [
+      'UC San Diego Extended Studies: Project Management Boot Camp Certificate (2024)',
+      'DigitalCrafts: Full Stack Immersive Program (2017)',
+    ],
+    bio: [
+      'Kala is a builder and dreamer driven to create the next iconic, accessible experience capable of captivating minds for generations. A strong ethical mindset drives her actions, both in the workplace and outside. With more than 8 years of web development experience, she always strives for growth and never stops learning.',
+    ],
+    qa: [
+      {
+        q: 'What’s the first thing you ask when someone brings you an idea?',
+        a: '“Why are you building this?” A strong purpose drives momentum and mitigates confusion during development. I take pride in creating organized workflows for getting work done as efficiently as possible without ever sacrificing quality. However, all that effort could go to waste if the purpose is cloudy and needs fine tuning along the way, so it’s super helpful to know the why before we jump into the how.',
+      },
+      {
+        q: 'What part of a project do you enjoy most?',
+        a: 'The beginning. I like brainstorming the big ideas, the vision, the purpose, and more, along with the nitty gritty details. It’s like being given a huge puzzle to solve. I enjoy putting all the pieces together in a project to create the complete picture, the complete plan. Can’t get to the end of a journey without a good map.',
+      },
+      {
+        q: 'What do you do when you’re not building things?',
+        a: 'Snuggling with my cat Jujubi watching horror movies. I stay active through yoga, spinning, and long walks through the city. Attending EDM (electronic dance music) festivals is one of my top hobbies, along with writing fiction and playing video games like the Resident Evil and Final Fantasy series, Baldur’s Gate III, and Fortnite. I also like crafting, traveling, and lounging at the beach.',
+      },
+    ],
+  },
+  {
+    name: 'Carl Severe',
+    role: 'CTO',
+    photo: 'carl',
+    photoAlt: 'Carl Severe, smiling in glasses and a dark jacket',
+    linkedin: 'https://www.linkedin.com/in/carl-s-severe-384961129/',
+    skills: ['Back-end development', 'Full-stack development', 'Node.js', 'Software architecture'],
+    education: ['Brandeis University: BA in Chemistry, minor in Computer Science (2011–2016)'],
+    certifications: ['DigitalCrafts: Full Stack Web Development (2017)'],
+    bio: [], // coming in a follow-up PR; an empty list hides the bio
+    qa: [
+      {
+        q: 'What’s the first thing you ask when someone brings you an idea?',
+        a: '“Who’s your target audience?” Before writing a line of code, I want the client and me to be aligned on who we’re really building for and how well we understand them: what they need, and how the software can meet those needs. That’s the first of many steps toward building something genuinely useful.',
+      },
+      {
+        q: 'What part of a project do you enjoy most?',
+        a: 'The moment the systems I’ve built start meshing with one another. There’s a point where the pieces stop being separate parts and start working harmoniously as one, and that you can hand someone something that just works. It’s a feeling that isn’t limited to building software.',
+      },
+      {
+        q: 'What do you do when you’re not building things?',
+        a: 'Building different things. I’m usually tinkering on a game in Godot, sculpting in Blender, sketching in Procreate, or making music in Mixcraft. Even as a kid, I loved seeing different kinds of creativity come together to make something whole. I’m also deep into games like Noita, Hollow Knight: Silksong, The Legend of Zelda: Majora’s Mask, and Splatoon 3. Chatting it up with my wife, working out, and playing with our pets round out the day.',
+      },
+    ],
+  },
 ];
 
 // What we build, and what each one looks like for personal and business clients.
