@@ -94,11 +94,8 @@ export const TEAM: TeamMember[] = [
     photoAlt: 'Carl Severe, smiling in glasses and a dark jacket',
     linkedin: '',
     skills: ['Lorem ipsum', 'Dolor sit', 'Consectetur', 'Adipiscing'],
-    education: [
-      'Brandeis University: BA in Chemistry, minor in Computer Science (2011–2016)',
-      'DigitalCrafts: Full Stack Web Development (2017)',
-    ],
-    certifications: ['Lorem ipsum certification', 'Dolor sit amet course'],
+    education: ['Brandeis University: BA in Chemistry, minor in Computer Science (2011–2016)'],
+    certifications: ['DigitalCrafts: Full Stack Web Development (2017)'],
     bio: LOREM_BIO,
     qa: [
       {
