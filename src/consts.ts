@@ -19,8 +19,7 @@ export const NAV = [
   { href: '#contact', label: 'Contact' },
 ];
 
-// About page (/about). PLACEHOLDER copy: the lorem ipsum below is a stand-in
-// until the real bios, Q&A and photos arrive.
+// About page (/about).
 export const ABOUT = {
   title: 'About us — Doable',
   description:
@@ -55,10 +54,6 @@ export type TeamMember = {
   qa: { q: string; a: string }[];
 };
 
-const LOREM_BIO = [
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet. Donec ullamcorper nulla non metus auctor fringilla.',
-  'Cras mattis consectetur purus sit amet fermentum. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper, nullam quis risus eget urna mollis ornare vel eu leo.',
-];
 
 
 export const TEAM: TeamMember[] = [
@@ -105,7 +100,7 @@ export const TEAM: TeamMember[] = [
     skills: ['Back-end development', 'Full-stack development', 'Node.js', 'Software architecture'],
     education: ['Brandeis University: BA in Chemistry, minor in Computer Science (2011–2016)'],
     certifications: ['DigitalCrafts: Full Stack Web Development (2017)'],
-    bio: LOREM_BIO,
+    bio: [], // coming in a follow-up PR; an empty list hides the bio
     qa: [
       {
         q: 'What’s the first thing you ask when someone brings you an idea?',

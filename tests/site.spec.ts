@@ -1207,7 +1207,12 @@ test.describe('about page', () => {
       if (member.certifications.length) {
         await expect(profile.getByRole('heading', { name: 'Certifications' })).toBeVisible();
       }
-      await expect(profile.getByText(member.bio[0])).toBeVisible();
+      // The bio is optional: an empty list leaves it out.
+      if (member.bio.length) {
+        await expect(profile.getByText(member.bio[0])).toBeVisible();
+      } else {
+        await expect(profile.locator('.profile__bio')).toHaveCount(0);
+      }
       const firstName = member.name.split(' ')[0];
       await expect(profile.getByRole('heading', { name: `Q&A with ${firstName}` })).toBeVisible();
       await expect(profile.locator('dt')).toHaveCount(member.qa.length);

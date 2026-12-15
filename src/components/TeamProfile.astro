@@ -113,9 +113,13 @@ const slug = member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       }
     </div>
 
-    <div class="profile__bio">
-      {member.bio.map((para) => <p>{para}</p>)}
-    </div>
+    {
+      member.bio.length > 0 && (
+        <div class="profile__bio">
+          {member.bio.map((para) => <p>{para}</p>)}
+        </div>
+      )
+    }
 
     {
       member.qa.length > 0 && (
