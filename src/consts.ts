@@ -62,20 +62,6 @@ const LOREM_BIO = [
   'Cras mattis consectetur purus sit amet fermentum. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper, nullam quis risus eget urna mollis ornare vel eu leo.',
 ];
 
-const LOREM_QA = [
-  {
-    q: 'What’s the first thing you ask when someone brings you an idea?',
-    a: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean lacinia bibendum nulla sed consectetur.',
-  },
-  {
-    q: 'What part of a project do you enjoy most?',
-    a: 'Donec sed odio dui. Nulla vitae elit libero, a pharetra augue. Etiam porta sem malesuada magna mollis euismod.',
-  },
-  {
-    q: 'What do you do when you’re not building things?',
-    a: 'Maecenas sed diam eget risus varius blandit sit amet non magna. Curabitur blandit tempus porttitor.',
-  },
-];
 
 export const TEAM: TeamMember[] = [
   {
@@ -95,7 +81,20 @@ export const TEAM: TeamMember[] = [
       'DigitalCrafts: Full Stack Immersive Program (2017)',
     ],
     bio: LOREM_BIO,
-    qa: LOREM_QA,
+    qa: [
+      {
+        q: 'What’s the first thing you ask when someone brings you an idea?',
+        a: '“Why are you building this?” A strong purpose drives momentum and mitigates confusion during development. I take pride in creating organized workflows for getting work done as efficiently as possible without ever sacrificing quality. However, all that effort could go to waste if the purpose is cloudy and needs fine tuning along the way, so it’s super helpful to know the why before we jump into the how.',
+      },
+      {
+        q: 'What part of a project do you enjoy most?',
+        a: 'The beginning. I like brainstorming the big ideas, the vision, the purpose, and more, along with the nitty gritty details. It’s like being given a huge puzzle to solve. I enjoy putting all the pieces together in a project to create the complete picture, the complete plan. Can’t get to the end of a journey without a good map.',
+      },
+      {
+        q: 'What do you do when you’re not building things?',
+        a: 'Snuggling with my cat Jujubi watching horror movies. I stay active through yoga, spinning, and long walks through the city. Attending EDM (electronic dance music) festivals is one of my top hobbies, along with writing fiction, playing video games, and crafting.',
+      },
+    ],
   },
   {
     name: 'Carl Severe',
