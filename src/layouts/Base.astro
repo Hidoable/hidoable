@@ -9,6 +9,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../consts';
+import { SECTION_REVEAL, THEME_INIT } from '../lib/inline-scripts.mjs';
 
 interface Props {
   title?: string;
@@ -73,20 +74,7 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
     <!-- Runs before first paint so there is no flash of the wrong theme. -->
-    <script is:inline>
-      (function () {
-        let theme;
-        try {
-          theme = localStorage.getItem('theme');
-        } catch {
-          // Storage blocked (e.g. private mode): fall back to the system preference.
-        }
-        if (theme !== 'light' && theme !== 'dark') {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-        document.documentElement.setAttribute('data-theme', theme);
-      })();
-    </script>
+    <script is:inline set:html={THEME_INIT} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -95,31 +83,7 @@ const jsonLd = {
       <slot />
     </main>
     <Footer />
-    <script is:inline>
-      (function () {
-        document.documentElement.classList.add('js-enabled');
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        const sections = document.querySelectorAll(
-          '.section-reveal:not(.section-reveal--instant)',
-        );
-        if (!sections.length) return;
-
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add('section-reveal--play');
-              observer.unobserve(entry.target);
-            });
-          },
-          { rootMargin: '0px 0px -12% 0px', threshold: 0.15 },
-        );
-
-        sections.forEach((el) => {
-          observer.observe(el);
-        });
-      })();
-    </script>
+    <!-- Flags JS and reveals sections on scroll (src/lib/inline-scripts.mjs). -->
+    <script is:inline set:html={SECTION_REVEAL} />
   </body>
 </html>

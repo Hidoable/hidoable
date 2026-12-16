@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { ABOUT, CONTACT, NAV, OFFER, PRICING, SITE, TEAM } from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
@@ -311,6 +313,84 @@ test.describe('contact form delivery', () => {
       await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled();
     });
   }
+});
+
+test.describe('security headers', () => {
+  /** Records every CSP violation, from before the first script runs. */
+  async function trackCspViolations(page: Page) {
+    await page.addInitScript(() => {
+      const w = window as unknown as { cspViolations: string[] };
+      w.cspViolations = [];
+      document.addEventListener('securitypolicyviolation', (e) =>
+        w.cspViolations.push(`${e.violatedDirective} ${e.blockedURI}`),
+      );
+    });
+    return () => page.evaluate(() => (window as unknown as { cspViolations: string[] }).cspViolations);
+  }
+
+  for (const path of ['/', '/about/', '/no-such-page/']) {
+    test(`${path} has a strict Content Security Policy`, async ({ page }) => {
+      await page.goto(path);
+      const csp = await page
+        .locator('meta[http-equiv="content-security-policy"]')
+        .getAttribute('content');
+      expect(csp).toContain("default-src 'self'");
+      expect(csp).toContain("object-src 'none'");
+      expect(csp).toContain("form-action 'self' https://api.web3forms.com");
+      // Scripts and <style> blocks are allowed by hash, never wholesale.
+      const directive = (name: string) =>
+        csp!.split(';').map((d) => d.trim()).find((d) => d.startsWith(`${name} `)) ?? '';
+      expect(directive('script-src')).toMatch(/'sha256-/);
+      expect(directive('script-src')).not.toContain("'unsafe-inline'");
+      expect(directive('style-src')).not.toContain("'unsafe-inline'");
+    });
+  }
+
+  test('nothing on the page breaks the policy, even while using it', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-01T12:00:00') });
+    const violations = await trackCspViolations(page);
+    await page.route('https://api.web3forms.com/submit', (route) =>
+      route.fulfill({ json: { success: true } }),
+    );
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    // The inline theme script ran (it sets data-theme before first paint).
+    expect(await page.locator('html').getAttribute('data-theme')).toMatch(/light|dark/);
+    await page.getByRole('button', { name: /theme/i }).click();
+    await page.locator('[data-claim-spot]').first().click();
+
+    await page.locator('#contact-form').evaluate((form: HTMLFormElement) => {
+      form.dataset.configured = 'true';
+      (form.querySelector('#contact-submit') as HTMLButtonElement).disabled = false;
+    });
+    await page.getByLabel('Name').fill('Test Person');
+    await page.getByLabel('Email').fill('test@example.com');
+    await page.getByLabel('What do you want to build?').selectOption('Website');
+    await page.getByLabel('What do you need?').fill('A small website.');
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(page.locator('#contact-status')).toHaveText("Thanks! We'll get back to you soon.");
+
+    await page.goto('/about/');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await violations()).toEqual([]);
+  });
+
+  test('Netlify headers force HTTPS, block framing and cache hashed assets', () => {
+    const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+    const block = (path: string) => {
+      const start = headers.indexOf(`\n${path}\n`);
+      expect(start, `${path} rule`).toBeGreaterThan(-1);
+      const rest = headers.slice(start + path.length + 2);
+      return rest.slice(0, rest.search(/\n\S|$/));
+    };
+    const all = block('/*');
+    expect(all).toMatch(/Strict-Transport-Security: max-age=31536000/);
+    expect(all).toContain("Content-Security-Policy: frame-ancestors 'none'");
+    expect(all).toContain('X-Frame-Options: DENY');
+    expect(all).toContain('X-Content-Type-Options: nosniff');
+    expect(all).toContain('Referrer-Policy: strict-origin-when-cross-origin');
+    expect(block('/_astro/*')).toContain('Cache-Control: public, max-age=31536000, immutable');
+  });
 });
 
 test.describe('hero animation', () => {
@@ -953,13 +1033,15 @@ test.describe('light and dark themes', () => {
 
   test('no flash: the theme is set before the page body renders', async ({ page }) => {
     // A probe script right after <body> records data-theme as the parser reaches
-    // the body, before anything in it can paint.
+    // the body, before anything in it can paint. Its hash is added to the page's
+    // CSP so the policy lets it run.
+    const probe = "window.themeAtBody = document.documentElement.getAttribute('data-theme');";
+    const probeHash = createHash('sha256').update(probe).digest('base64');
     await page.route((url) => url.pathname === '/', async (route) => {
       const response = await route.fetch();
-      const html = (await response.text()).replace(
-        '<body>',
-        "<body><script>window.themeAtBody = document.documentElement.getAttribute('data-theme');</script>",
-      );
+      const html = (await response.text())
+        .replace("script-src 'self'", `script-src 'self' 'sha256-${probeHash}'`)
+        .replace('<body>', `<body><script>${probe}</script>`);
       await route.fulfill({ response, body: html });
     });
     const themeAtBody = () =>
