@@ -44,7 +44,7 @@ const slug = member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
           widths={[320, 480, 640]}
           sizes="(min-width: 48rem) 18rem, 80vw"
           class="profile__img"
-          style={member.photoPosition ? `object-position: ${member.photoPosition}` : undefined}
+          data-focus={member.photoFocus}
         />
       ) : (
         <div class="profile__img profile__standin" role="img" aria-label={`${member.photoAlt} (photo coming soon)`}>
@@ -208,6 +208,30 @@ const slug = member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       10px 10px 0 var(--paper-sheet),
       12px 12px 0 var(--paper-line);
   }
+  /* The crop's vertical position (TeamMember.photoFocus). A rule per step, not
+     an inline style: browsers without CSP style-src-attr support (e.g. Safari
+     before 15.4) block style="" attributes, and would lose the crop. 50 is the
+     default (centered), so it has no rule. */
+  .profile__img[data-focus='0'] { object-position: center 0%; }
+  .profile__img[data-focus='5'] { object-position: center 5%; }
+  .profile__img[data-focus='10'] { object-position: center 10%; }
+  .profile__img[data-focus='15'] { object-position: center 15%; }
+  .profile__img[data-focus='20'] { object-position: center 20%; }
+  .profile__img[data-focus='25'] { object-position: center 25%; }
+  .profile__img[data-focus='30'] { object-position: center 30%; }
+  .profile__img[data-focus='35'] { object-position: center 35%; }
+  .profile__img[data-focus='40'] { object-position: center 40%; }
+  .profile__img[data-focus='45'] { object-position: center 45%; }
+  .profile__img[data-focus='55'] { object-position: center 55%; }
+  .profile__img[data-focus='60'] { object-position: center 60%; }
+  .profile__img[data-focus='65'] { object-position: center 65%; }
+  .profile__img[data-focus='70'] { object-position: center 70%; }
+  .profile__img[data-focus='75'] { object-position: center 75%; }
+  .profile__img[data-focus='80'] { object-position: center 80%; }
+  .profile__img[data-focus='85'] { object-position: center 85%; }
+  .profile__img[data-focus='90'] { object-position: center 90%; }
+  .profile__img[data-focus='95'] { object-position: center 95%; }
+  .profile__img[data-focus='100'] { object-position: center 100%; }
   .profile__standin {
     display: grid;
     place-items: center;

@@ -1435,4 +1435,32 @@ test.describe('about page', () => {
     );
     for (const t of transforms) expect(t).toBe('none');
   });
+
+  for (const blockInlineStyles of [false, true]) {
+    test(`photos keep their crop${blockInlineStyles ? ' where the CSP blocks inline styles' : ''}`, async ({
+      page,
+    }) => {
+      if (blockInlineStyles) {
+        // Browsers without style-src-attr support (e.g. Safari before 15.4) block
+        // style="" attributes. Drop that exception to act like one.
+        await page.route((url) => url.pathname.startsWith('/about'), async (route) => {
+          const response = await route.fetch();
+          const html = (await response.text()).replace("style-src-attr 'unsafe-inline';", '');
+          await route.fulfill({ response, body: html });
+        });
+      }
+      await page.goto('/about/');
+      const photos = page.locator('img.profile__img');
+      // Only members with a photo file render an <img>; stand-ins have no crop.
+      expect(await photos.count()).toBeGreaterThan(0);
+      for (const img of await photos.all()) {
+        const alt = await img.getAttribute('alt');
+        const member = TEAM.find((m) => m.photoAlt === alt);
+        expect(member, `profile for "${alt}"`).toBeTruthy();
+        // No inline style, so nothing for a CSP to block.
+        expect(await img.getAttribute('style')).toBeNull();
+        await expect(img).toHaveCSS('object-position', `50% ${member!.photoFocus ?? 50}%`);
+      }
+    });
+  }
 });
