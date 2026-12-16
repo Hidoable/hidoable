@@ -472,6 +472,60 @@ test.describe('security headers', () => {
   });
 });
 
+test.describe('Cloudflare Web Analytics', () => {
+  const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
+  const RUM = 'https://cloudflareinsights.com/cdn-cgi/rum';
+
+  test('adds the beacon only when a token is set', async ({ page }) => {
+    await page.goto('/');
+    const beacon = page.locator(`script[src="${BEACON}"]`);
+    if (process.env.PUBLIC_CF_ANALYTICS_TOKEN) {
+      // A build with a token (local .env): one deferred beacon carrying it.
+      await expect(beacon).toHaveCount(1);
+      await expect(beacon).toHaveAttribute('defer', '');
+      expect(JSON.parse((await beacon.getAttribute('data-cf-beacon'))!)).toEqual({
+        token: process.env.PUBLIC_CF_ANALYTICS_TOKEN,
+      });
+    } else {
+      // CI, forks and previews without the variable send nothing.
+      await expect(beacon).toHaveCount(0);
+    }
+  });
+
+  test('the CSP lets the beacon load and send a page view', async ({ page }) => {
+    const violations: string[] = [];
+    await page.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (e) =>
+        console.error(`CSP: ${e.violatedDirective} ${e.blockedURI}`),
+      );
+    });
+    page.on('console', (msg) => {
+      if (msg.text().startsWith('CSP:')) violations.push(msg.text());
+    });
+    // Add the tag as a token build would, and stand in for Cloudflare: a stub
+    // beacon that reads its token and reports like the real one (sendBeacon).
+    await page.route((url) => url.pathname === '/', async (route) => {
+      const response = await route.fetch();
+      const tag = `<script defer src="${BEACON}" data-cf-beacon='{"token":"test-token"}'></script>`;
+      const html = (await response.text()).replace('</head>', `${tag}</head>`);
+      await route.fulfill({ response, body: html });
+    });
+    await page.route(BEACON, (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: `const { token } = JSON.parse(document.currentScript.dataset.cfBeacon);
+navigator.sendBeacon(${JSON.stringify(RUM)}, JSON.stringify({ token }));`,
+      }),
+    );
+    const sent = page.waitForRequest(RUM);
+    await page.route(RUM, (route) => route.fulfill({ status: 204 }));
+
+    await page.goto('/');
+    expect((await sent).postData()).toContain('"token":"test-token"');
+    expect(violations).toEqual([]);
+  });
+});
+
 test.describe('hero animation', () => {
   test('plays on landing and ends fully visible', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
