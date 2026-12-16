@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { ABOUT, CONTACT, NAV, OFFER, PRICING, TEAM } from '../src/consts';
+import { ABOUT, CONTACT, NAV, OFFER, PRICING, SITE, TEAM } from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
 const HEADLINE = "Got an idea? Let's make it doable.";
@@ -186,7 +186,11 @@ test.describe('contact form delivery', () => {
       // Key-less build (CI): disabled button and a visible email notice in the HTML.
       await expect(submit).toBeDisabled();
       await expect(status).toHaveText(
-        'Our form is offline right now. Please email us directly instead.',
+        `Our form is offline right now. Please email us at ${SITE.email} instead.`,
+      );
+      await expect(status.getByRole('link', { name: SITE.email })).toHaveAttribute(
+        'href',
+        `mailto:${SITE.email}`,
       );
       await fillForm(page);
       await page.getByLabel('Name').press('Enter');
@@ -277,10 +281,36 @@ test.describe('contact form delivery', () => {
     await page.getByRole('button', { name: 'Send message' }).click();
 
     await expect(page.locator('#contact-status')).toHaveText(
-      'Our form is offline right now. Please email us directly instead.',
+      `Our form is offline right now. Please email us at ${SITE.email} instead.`,
     );
     expect(requests).toBe(0);
   });
+
+  for (const [name, reply] of [
+    ['Web3Forms says no', { json: { success: false, message: 'Invalid key' } }],
+    ['the server errors', { status: 500, body: '<h1>Server error</h1>' }],
+    ['the network fails', null],
+  ] as const) {
+    test(`when ${name}, links our email and keeps what they typed`, async ({ page }) => {
+      await page.route(WEB3FORMS, (route) => (reply ? route.fulfill(reply) : route.abort()));
+      await page.goto('/');
+      await enableSending(page);
+      await fillForm(page);
+      await page.getByRole('button', { name: 'Send message' }).click();
+
+      const status = page.locator('#contact-status');
+      await expect(status).toHaveText(
+        `Something went wrong. Please email us at ${SITE.email} instead.`,
+      );
+      await expect(status.getByRole('link', { name: SITE.email })).toHaveAttribute(
+        'href',
+        `mailto:${SITE.email}`,
+      );
+      // Nothing is lost: the message is still there to copy, and they can retry.
+      await expect(page.getByLabel('What do you need?')).toHaveValue('A small website.');
+      await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled();
+    });
+  }
 });
 
 test.describe('hero animation', () => {

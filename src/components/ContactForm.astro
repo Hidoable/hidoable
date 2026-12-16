@@ -1,13 +1,13 @@
 ---
 import { PUBLIC_WEB3FORMS_KEY } from 'astro:env/client';
-import { CONTACT, OFFER } from '../consts';
+import { CONTACT, OFFER, SITE } from '../consts';
 import { isOfferOpen } from '../lib/offer';
 
 // Without a key (CI, local builds with no .env) the form still renders, but it
 // can't send: the submit button is disabled and an email notice shows in the
 // HTML itself, so this also holds without JavaScript (no POST with an empty key).
 const accessKey = PUBLIC_WEB3FORMS_KEY ?? '';
-const OFFLINE = 'Our form is offline right now. Please email us directly instead.';
+const OFFLINE = 'Our form is offline right now.';
 // The founding checkbox shows only while the offer is open: left out of the
 // build once it has ended, and removed in the browser if it ends after this build.
 const founding = isOfferOpen(OFFER, new Date());
@@ -20,6 +20,7 @@ const { project, path, budget } = CONTACT;
   action="https://api.web3forms.com/submit"
   method="POST"
   data-configured={accessKey ? 'true' : 'false'}
+  data-email={SITE.email}
   data-ends-on={OFFER.endsOn}
   data-spots-total={OFFER.spotsTotal}
   data-spots-taken={OFFER.spotsTaken}
@@ -90,7 +91,14 @@ const { project, path, budget } = CONTACT;
       Send message
     </button>
     <p class="status" id="contact-status" role="status" aria-live="polite">
-      {!accessKey && OFFLINE}
+      {
+        !accessKey && (
+          <>
+            {OFFLINE} Please email us at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>{' '}
+            instead.
+          </>
+        )
+      }
     </p>
   </div>
 </form>
@@ -186,6 +194,17 @@ const { project, path, budget } = CONTACT;
   const status = document.getElementById('contact-status');
   const submit = document.getElementById('contact-submit') as HTMLButtonElement | null;
 
+  // When the form can't send, the status names our address as a link, so the
+  // message (and what they typed, which stays in the form) isn't lost.
+  function showEmailFallback(lead: string) {
+    if (!status || !form) return;
+    const email = form.dataset.email ?? '';
+    const link = document.createElement('a');
+    link.href = `mailto:${email}`;
+    link.textContent = email;
+    status.replaceChildren(`${lead} Please email us at `, link, ' instead.');
+  }
+
   // Founding checkbox: drop it if the offer ended after this page was built,
   // otherwise tick it when someone arrives from a "Claim a spot" link.
   const foundingField = form?.querySelector<HTMLElement>('[data-founding]');
@@ -211,7 +230,7 @@ const { project, path, budget } = CONTACT;
     e.preventDefault();
     if (!status || !submit) return;
     if (form.dataset.configured !== 'true') {
-      status.textContent = 'Our form is offline right now. Please email us directly instead.';
+      showEmailFallback('Our form is offline right now.');
       return;
     }
     submit.disabled = true;
@@ -230,7 +249,7 @@ const { project, path, budget } = CONTACT;
         throw new Error(data.message || 'Request failed');
       }
     } catch {
-      status.textContent = 'Something went wrong. Please email us directly instead.';
+      showEmailFallback('Something went wrong.');
     } finally {
       submit.disabled = false;
     }
