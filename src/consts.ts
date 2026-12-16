@@ -38,14 +38,19 @@ export const ABOUT = {
 // (the founder first). `photo` names an image in src/assets/team/ without its
 // extension (e.g. 'kala' for kala.jpg); until that file exists, a stand-in
 // with the person's initials is shown. Photos are cropped to 4:5 around the
-// center; set `photoPosition` (a CSS object-position, e.g. 'center 25%') to
-// move the crop. Leave `linkedin` empty to hide the icon.
+// center; set `photoFocus` (how far down the photo the crop sits, 0 = top,
+// 100 = bottom, in steps of 5) to move it. Leave `linkedin` empty to hide the icon.
+/** Vertical crop position for a team photo, in percent (CSS object-position y). */
+export type PhotoFocus =
+  | 0 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50
+  | 55 | 60 | 65 | 70 | 75 | 80 | 85 | 90 | 95 | 100;
+
 export type TeamMember = {
   name: string;
   role: string;
   photo: string;
   photoAlt: string;
-  photoPosition?: string;
+  photoFocus?: PhotoFocus;
   linkedin: string;
   skills: string[];
   education: string[];
@@ -62,7 +67,7 @@ export const TEAM: TeamMember[] = [
     role: 'Founder and CEO',
     photo: 'kala',
     photoAlt: 'Kala Severe, smiling, in a black top',
-    photoPosition: 'center 25%', // tall photo: keep her hair clear of the tape
+    photoFocus: 25, // tall photo: keep her hair clear of the tape
     linkedin: 'https://www.linkedin.com/in/kala-severe-970a3b31/',
     skills: ['Front-end development', 'React.js', 'Project management', 'Product management'],
     education: [
