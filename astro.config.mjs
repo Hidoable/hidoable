@@ -36,7 +36,9 @@ export default defineConfig({
         "font-src 'self' data:",
         // The contact form posts to Web3Forms (fetch, or a plain POST without JS).
         "connect-src 'self' https://api.web3forms.com",
-        "form-action 'self' https://api.web3forms.com",
+        // Without JS, Web3Forms redirects to its success page on web3forms.com,
+        // and browsers apply form-action to that redirect too.
+        "form-action 'self' https://api.web3forms.com https://web3forms.com",
         "base-uri 'self'",
         "object-src 'none'",
       ],

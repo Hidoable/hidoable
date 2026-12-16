@@ -336,7 +336,7 @@ test.describe('security headers', () => {
         .getAttribute('content');
       expect(csp).toContain("default-src 'self'");
       expect(csp).toContain("object-src 'none'");
-      expect(csp).toContain("form-action 'self' https://api.web3forms.com");
+      expect(csp).toContain("form-action 'self' https://api.web3forms.com https://web3forms.com");
       // Scripts and <style> blocks are allowed by hash, never wholesale.
       const directive = (name: string) =>
         csp!.split(';').map((d) => d.trim()).find((d) => d.startsWith(`${name} `)) ?? '';
@@ -357,7 +357,9 @@ test.describe('security headers', () => {
     // The inline theme script ran (it sets data-theme before first paint).
     expect(await page.locator('html').getAttribute('data-theme')).toMatch(/light|dark/);
     await page.getByRole('button', { name: /theme/i }).click();
-    await page.locator('[data-claim-spot]').first().click();
+    // The offer is left out of the build once it ends, so only click it if it's there.
+    const claim = page.locator('[data-claim-spot]').first();
+    if (await claim.count()) await claim.click();
 
     await page.locator('#contact-form').evaluate((form: HTMLFormElement) => {
       form.dataset.configured = 'true';
@@ -369,14 +371,38 @@ test.describe('security headers', () => {
     await page.getByLabel('What do you need?').fill('A small website.');
     await page.getByRole('button', { name: 'Send message' }).click();
     await expect(page.locator('#contact-status')).toHaveText("Thanks! We'll get back to you soon.");
+    // Check now: loading another page starts a fresh list.
+    expect(await violations()).toEqual([]);
 
     await page.goto('/about/');
     await page.evaluate(() => document.fonts.ready);
     expect(await violations()).toEqual([]);
   });
 
+  test('without JavaScript, the form can reach the Web3Forms success page', async ({ page }) => {
+    // A plain POST (no JS) is redirected to web3forms.com, and the browser
+    // checks form-action on that redirect too.
+    await page.route('https://api.web3forms.com/submit', (route) =>
+      route.fulfill({ status: 303, headers: { location: 'https://web3forms.com/success' } }),
+    );
+    await page.route('https://web3forms.com/success', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<h1>Form submitted</h1>' }),
+    );
+    await page.goto('/');
+    await page.locator('#contact-form').evaluate((form: HTMLFormElement) => {
+      (form.querySelector('input[name="access_key"]') as HTMLInputElement).value = 'test-key';
+      // submit() skips the page's fetch handler: the same native POST as without JS.
+      form.submit();
+    });
+    await expect(page.getByRole('heading', { name: 'Form submitted' })).toBeVisible();
+  });
+
   test('Netlify headers force HTTPS, block framing and cache hashed assets', () => {
-    const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+    // Normalized to LF, so a Windows checkout (CRLF) parses the same.
+    const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8').replace(
+      /\r\n/g,
+      '\n',
+    );
     const block = (path: string) => {
       const start = headers.indexOf(`\n${path}\n`);
       expect(start, `${path} rule`).toBeGreaterThan(-1);
