@@ -578,26 +578,34 @@ test.describe('page weight', () => {
   test.describe('team photos on a phone', () => {
     test.use({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2 });
 
-    test('download a file sized for the photo, not the screen', async ({ page }) => {
+    test('download a file sized for the cropped photo, not the screen', async ({ page }) => {
       await page.goto('/about');
       const photos = page.locator('img.profile__img');
       expect(await photos.count()).toBeGreaterThan(0);
       for (const img of await photos.all()) {
         await img.scrollIntoViewIfNeeded();
         await expect(img).toHaveJSProperty('complete', true);
-        // The pixel width of the file the browser picked, from its srcset `w`
-        // descriptor (naturalWidth is scaled by the srcset density, so it can't tell).
-        const { picked, shown } = await img.evaluate((el: HTMLImageElement) => {
+        const { picked, drawn, name } = await img.evaluate((el: HTMLImageElement) => {
+          // The pixel width of the file the browser picked, from its srcset `w`
+          // descriptor (naturalWidth is scaled by the srcset density, so it can't tell).
           const chosen = new URL(el.currentSrc).pathname;
           const entry = el.srcset
             .split(',')
             .map((c) => c.trim().split(/\s+/))
             .find(([url]) => new URL(url, location.href).pathname === chosen);
-          return { picked: entry ? parseInt(entry[1], 10) : el.naturalWidth, shown: el.clientWidth };
+          // object-fit: cover draws the image at least as wide as the frame, and
+          // as tall: a photo wider than the frame (e.g. square) is drawn wider.
+          const aspect = el.naturalWidth / el.naturalHeight;
+          return {
+            picked: entry ? parseInt(entry[1], 10) : el.naturalWidth,
+            drawn: Math.max(el.offsetWidth, el.offsetHeight * aspect),
+            name: el.alt,
+          };
         });
-        // Sharp on a 2x screen, but not the 640px file meant for desktops.
-        expect(picked).toBeGreaterThanOrEqual(shown);
-        expect(picked).toBeLessThanOrEqual(shown * 2 * 1.25);
+        // 2x detail after the crop (1px of rounding slack), but not a file
+        // meant for desktops.
+        expect(picked, name).toBeGreaterThanOrEqual(drawn * 2 - 2);
+        expect(picked, name).toBeLessThanOrEqual(drawn * 2 * 1.25);
       }
     });
   });

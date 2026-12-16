@@ -24,6 +24,16 @@ const photo = Object.entries(photos).find(([path]) =>
   new RegExp(`/${member.photo}\\.[a-z]+$`, 'i').test(path),
 )?.[1].default;
 
+// The photo fills a 4:5 frame with object-fit: cover, so a photo wider than
+// 4:5 (e.g. square) is scaled to the frame's height and drawn wider than the
+// frame. Scale the candidate widths and `sizes` by that factor so 2x screens
+// still get 2x detail after the crop. Frame widths match the CSS below.
+const cover = photo ? Math.max(1, (5 / 4) * (photo.width / photo.height)) : 1;
+const frameWidths = [240, 416, 576, 640];
+const photoWidths = frameWidths.map((w) => Math.round(w * cover));
+const rem = (n: number) => `${+(n * cover).toFixed(3)}rem`;
+const photoSizes = `(min-width: 48rem) ${rem(18)}, ${rem(13)}`;
+
 const initials = member.name
   .split(/\s+/)
   .map((part) => part[0])
@@ -41,8 +51,8 @@ const slug = member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         <Image
           src={photo}
           alt={member.photoAlt}
-          widths={[240, 416, 576, 640]}
-          sizes="(min-width: 48rem) 18rem, 13rem"
+          widths={photoWidths}
+          sizes={photoSizes}
           class="profile__img"
           data-focus={member.photoFocus}
         />
