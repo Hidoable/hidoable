@@ -494,6 +494,8 @@ test.describe('Cloudflare Web Analytics', () => {
         token: TOKEN,
       });
       await expect(preconnect).toHaveCount(1);
+      // Credentialed, like sendBeacon's report, so the report reuses it.
+      await expect(preconnect).not.toHaveAttribute('crossorigin');
     } else {
       // CI, forks and previews without the variable send nothing, and don't
       // open a connection to Cloudflare either.
