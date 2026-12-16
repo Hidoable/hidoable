@@ -305,6 +305,42 @@ test.describe('contact form delivery', () => {
     expect(requests).toBe(0);
   });
 
+  for (const ok of [true, false]) {
+    test(`keeps keyboard focus on the button while sending, and after ${ok ? 'success' : 'an error'}`, async ({
+      page,
+    }) => {
+      let requests = 0;
+      let release!: () => void;
+      const replied = new Promise<void>((resolve) => (release = resolve));
+      await page.route(WEB3FORMS, async (route) => {
+        requests++;
+        await replied; // hold the reply so the sending state can be checked
+        await route.fulfill({ json: { success: ok, message: ok ? '' : 'Invalid key' } });
+      });
+      await page.goto('/');
+      await enableSending(page);
+      await fillForm(page);
+      const submit = page.getByRole('button', { name: 'Send message' });
+      await submit.focus();
+      await page.keyboard.press('Enter');
+
+      // While sending: focus stays put, the button says it's unavailable, and a
+      // second press doesn't send the form again.
+      await expect(page.locator('#contact-status')).toHaveText('Sending…');
+      await expect(submit).toBeFocused();
+      await expect(submit).toHaveAttribute('aria-disabled', 'true');
+      await page.keyboard.press('Enter');
+      release();
+
+      await expect(page.locator('#contact-status')).toHaveText(
+        ok ? "Thanks! We'll get back to you soon." : /^Something went wrong\./,
+      );
+      await expect(submit).toBeFocused();
+      await expect(submit).not.toHaveAttribute('aria-disabled', 'true');
+      expect(requests).toBe(1);
+    });
+  }
+
   for (const [name, reply] of [
     ['Web3Forms says no', { json: { success: false, message: 'Invalid key' } }],
     ['the server errors', { status: 500, body: '<h1>Server error</h1>' }],
