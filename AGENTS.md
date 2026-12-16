@@ -75,6 +75,7 @@ For visual changes, check the page in a browser in **both light and dark themes*
 ## Pull requests
 
 - **The base branch is always `main`** (`gh pr create --base main`), unless the owner specifically asks for something else. Never target another feature branch.
+- **Open PRs ready for review, never as drafts** (no `--draft`), unless the owner asks for a draft.
 - If `main` has moved on since you branched, pull it and **rebase** onto the latest `main` (never merge `main` into the branch). Resolve conflicts on your branch, never on `main`.
 - Title: same style as a commit subject.
 - Description:
