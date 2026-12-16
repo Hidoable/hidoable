@@ -27,10 +27,12 @@ const { project, path, budget } = CONTACT;
 >
   <input type="hidden" name="access_key" value={accessKey} />
   <input type="hidden" name="subject" value="New enquiry from the website" />
-  <!-- Honeypot: bots fill it, people never see it. display: none (as Web3Forms
-       recommends) also keeps it away from screen readers and the tab order;
-       moving it off-screen left an unlabelled checkbox for them to land on. -->
-  <input type="checkbox" name="botcheck" style="display: none" autocomplete="off" />
+  <!-- Honeypot: bots fill it, people never see it. Hidden with display: none (as
+       Web3Forms recommends), which also keeps it away from screen readers and the
+       tab order; moving it off-screen left an unlabelled checkbox for them to land
+       on. The hidden attribute does that without an inline style, which browsers
+       without CSP style-src-attr support (e.g. Safari before 15.4) would block. -->
+  <input type="checkbox" name="botcheck" hidden autocomplete="off" />
 
   <div class="row">
     <label>

@@ -2,6 +2,7 @@
 import ThemeToggle from './ThemeToggle.astro';
 import Logo from './Logo.astro';
 import { SITE, NAV } from '../consts';
+import { MENU_INIT } from '../lib/inline-scripts.mjs';
 ---
 
 <header class="header">
@@ -38,9 +39,7 @@ import { SITE, NAV } from '../consts';
   </div>
 </header>
 <!-- Runs before first paint so phones don't flash the no-JS layout. -->
-<script is:inline>
-  document.querySelector('.header').dataset.menu = 'closed';
-</script>
+<script is:inline set:html={MENU_INIT} />
 
 <style>
   .header {
