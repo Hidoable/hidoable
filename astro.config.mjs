@@ -10,6 +10,10 @@ const sha256 = (code) => `sha256-${createHash('sha256').update(code).digest('bas
 export default defineConfig({
   site: 'https://hidoable.com',
   compressHTML: true,
+  // Inline all CSS into each page's <head>. It's under 10 KB per page, so this
+  // costs little and removes the render-blocking stylesheet requests that
+  // delay the first paint on mobile. Astro's CSP below hashes these styles.
+  build: { inlineStylesheets: 'always' },
   // Environment variables, validated at build time. Values come from .env
   // locally (gitignored; see .env.example) and from the Netlify site settings
   // in production. Never hardcode them in the source.

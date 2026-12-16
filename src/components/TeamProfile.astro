@@ -41,8 +41,8 @@ const slug = member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         <Image
           src={photo}
           alt={member.photoAlt}
-          widths={[320, 480, 640]}
-          sizes="(min-width: 48rem) 18rem, 80vw"
+          widths={[240, 416, 576, 640]}
+          sizes="(min-width: 48rem) 18rem, 13rem"
           class="profile__img"
           data-focus={member.photoFocus}
         />
@@ -165,7 +165,9 @@ const slug = member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   .profile__photo {
     position: relative;
     margin: 0 12px 12px 0;
-    max-width: 13rem; /* phones: big enough to recognize, small enough to see the name */
+    /* phones: big enough to recognize, small enough to see the name.
+       Keep the image's `sizes` in step with this and the 18rem below. */
+    max-width: 13rem;
     width: 100%;
     justify-self: start;
     transform: rotate(-2deg);
