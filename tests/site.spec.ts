@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { loadEnv } from 'vite';
 import { ABOUT, CONTACT, NAV, OFFER, PRICING, SITE, TEAM } from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
@@ -469,6 +470,69 @@ test.describe('security headers', () => {
     expect(all).toContain('X-Content-Type-Options: nosniff');
     expect(all).toContain('Referrer-Policy: strict-origin-when-cross-origin');
     expect(block('/_astro/*')).toContain('Cache-Control: public, max-age=31536000, immutable');
+  });
+});
+
+test.describe('Cloudflare Web Analytics', () => {
+  const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
+  const RUM = 'https://cloudflareinsights.com/cdn-cgi/rum';
+  // The token the build saw. The build runs in a child process, so read it the
+  // way Astro does (Vite's loadEnv: the shell's environment, then .env files),
+  // not from this process's environment alone.
+  const TOKEN = loadEnv('production', process.cwd(), 'PUBLIC_').PUBLIC_CF_ANALYTICS_TOKEN;
+
+  test('adds the beacon only when a token is set', async ({ page }) => {
+    await page.goto('/');
+    const beacon = page.locator(`script[src="${BEACON}"]`);
+    if (TOKEN) {
+      // A build with a token (local .env): one deferred beacon carrying it.
+      await expect(beacon).toHaveCount(1);
+      await expect(beacon).toHaveAttribute('defer', '');
+      expect(JSON.parse((await beacon.getAttribute('data-cf-beacon'))!)).toEqual({
+        token: TOKEN,
+      });
+    } else {
+      // CI, forks and previews without the variable send nothing.
+      await expect(beacon).toHaveCount(0);
+    }
+  });
+
+  test('the CSP lets the beacon load and send a page view', async ({ page }) => {
+    const violations: string[] = [];
+    await page.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (e) =>
+        console.error(`CSP: ${e.violatedDirective} ${e.blockedURI}`),
+      );
+    });
+    page.on('console', (msg) => {
+      if (msg.text().startsWith('CSP:')) violations.push(msg.text());
+    });
+    // Add the tag as a token build would (replacing the build's own, if it has
+    // one), and stand in for Cloudflare: a stub beacon that reads its token and
+    // reports like the real one (sendBeacon).
+    await page.route((url) => url.pathname === '/', async (route) => {
+      const response = await route.fetch();
+      const tag = `<script defer src="${BEACON}" data-cf-beacon='{"token":"test-token"}'></script>`;
+      const html = (await response.text())
+        .replace(/<script\b[^>]*static\.cloudflareinsights\.com[^>]*><\/script>/g, '')
+        .replace('</head>', `${tag}</head>`);
+      await route.fulfill({ response, body: html });
+    });
+    await page.route(BEACON, (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: `{
+  const { token } = JSON.parse(document.currentScript.dataset.cfBeacon);
+  navigator.sendBeacon(${JSON.stringify(RUM)}, JSON.stringify({ token }));
+}`,
+      }),
+    );
+    const sent = page.waitForRequest(RUM);
+    await page.route(RUM, (route) => route.fulfill({ status: 204 }));
+
+    await page.goto('/');
+    expect((await sent).postData()).toContain('"token":"test-token"');
+    expect(violations).toEqual([]);
   });
 });
 

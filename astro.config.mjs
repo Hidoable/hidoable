@@ -19,6 +19,14 @@ export default defineConfig({
       // in the page), so context "client". Optional so builds without it (CI,
       // forks) still work; the form then falls back to email.
       PUBLIC_WEB3FORMS_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
+      // Cloudflare Web Analytics site token. Public by design (it ships in the
+      // page). Optional: without it no analytics script is added, so CI, forks
+      // and previews without the variable send nothing.
+      PUBLIC_CF_ANALYTICS_TOKEN: envField.string({
+        context: 'client',
+        access: 'public',
+        optional: true,
+      }),
     },
   },
   // No code blocks on the site; Shiki's inline styles would also break the CSP.
@@ -34,8 +42,9 @@ export default defineConfig({
         "img-src 'self' data:",
         // Vite inlines assets under 4 KB, such as the smallest font subset, as data: URIs.
         "font-src 'self' data:",
-        // The contact form posts to Web3Forms (fetch, or a plain POST without JS).
-        "connect-src 'self' https://api.web3forms.com",
+        // The contact form posts to Web3Forms (fetch, or a plain POST without JS);
+        // Cloudflare Web Analytics sends its page-view data to cloudflareinsights.com.
+        "connect-src 'self' https://api.web3forms.com https://cloudflareinsights.com",
         // Without JS, Web3Forms redirects to its success page on web3forms.com,
         // and browsers apply form-action to that redirect too.
         "form-action 'self' https://api.web3forms.com https://web3forms.com",
@@ -43,7 +52,11 @@ export default defineConfig({
         "object-src 'none'",
       ],
       // Astro hashes the scripts it bundles; is:inline ones are hashed here.
-      scriptDirective: { hashes: INLINE_SCRIPTS.map(sha256) },
+      // Cloudflare's analytics beacon loads from its own host (see Base.astro).
+      scriptDirective: {
+        resources: ["'self'", 'https://static.cloudflareinsights.com'],
+        hashes: INLINE_SCRIPTS.map(sha256),
+      },
       styleDirective: {
         // style="--i: 2" attributes set CSS variables for staggered animations.
         resources: [{ resource: "'unsafe-inline'", kind: 'attribute' }],

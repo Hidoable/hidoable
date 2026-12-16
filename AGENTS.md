@@ -138,6 +138,7 @@ Every PR lands on `main` as **one squashed commit**, with no merge commits. GitH
 
 - **Use only trusted, pinned dependencies.** Install from npm, commit `package-lock.json`, and use `npm ci` in CI. Review new dependencies (maintainers, downloads, what they need) before adding them.
 - **Avoid third-party scripts from CDNs.** If one is unavoidable, pin the exact version and add Subresource Integrity (`integrity`, `crossorigin`).
+  - The one exception, approved by the owner: Cloudflare Web Analytics' beacon (`src/layouts/Base.astro`). It has no versioned URL and Cloudflare updates it in place, so an SRI hash would block it after their next update. The CSP allows scripts from `static.cloudflareinsights.com` only.
 - **Keep GitHub Actions on least privilege** (`permissions: contents: read` unless a job needs more) and pin actions to a major version or SHA.
 - **Forms and APIs:** keep spam protection on (honeypot, plus captcha if abuse appears), and restrict API keys to our domains in the provider's dashboard where it's offered.
 

@@ -10,6 +10,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../consts';
 import { SECTION_REVEAL, THEME_INIT } from '../lib/inline-scripts.mjs';
+import { PUBLIC_CF_ANALYTICS_TOKEN } from 'astro:env/client';
 
 interface Props {
   title?: string;
@@ -75,6 +76,24 @@ const jsonLd = {
 
     <!-- Runs before first paint so there is no flash of the wrong theme. -->
     <script is:inline set:html={THEME_INIT} />
+
+    {/*
+      Cloudflare Web Analytics: cookie-free page views, only when the token is
+      set (production). Loaded from Cloudflare as its docs show, without an SRI
+      hash: the beacon has no versioned URL and Cloudflare updates it in place,
+      so a hash would block it after their next update. The CSP allows scripts
+      from this one host only. An exception to the SRI rule in AGENTS.md.
+    */}
+    {
+      PUBLIC_CF_ANALYTICS_TOKEN && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: PUBLIC_CF_ANALYTICS_TOKEN })}
+        />
+      )
+    }
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
