@@ -228,14 +228,20 @@ const { project, path, budget } = CONTACT;
     }
   }
 
+  // While a message is sending, the button is marked aria-disabled rather than
+  // disabled: disabling the focused button would drop keyboard and screen
+  // reader users back to the top of the page. The status announces the result.
+  let sending = false;
+
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!status || !submit) return;
+    if (!status || !submit || sending) return;
     if (form.dataset.configured !== 'true') {
       showEmailFallback('Our form is offline right now.');
       return;
     }
-    submit.disabled = true;
+    sending = true;
+    submit.setAttribute('aria-disabled', 'true');
     status.textContent = 'Sending…';
     try {
       const res = await fetch(form.action, {
@@ -253,7 +259,8 @@ const { project, path, budget } = CONTACT;
     } catch {
       showEmailFallback('Something went wrong.');
     } finally {
-      submit.disabled = false;
+      sending = false;
+      submit.removeAttribute('aria-disabled');
     }
   });
 </script>
