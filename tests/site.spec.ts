@@ -137,6 +137,23 @@ test.describe('page loads', () => {
       await expect(box).toHaveAccessibleName(/\S/);
     }
   });
+
+  test('the spam trap stays hidden where the CSP blocks inline styles', async ({ page }) => {
+    // Browsers without style-src-attr support (e.g. Safari before 15.4) ignore
+    // that exception, so style="" attributes are blocked. Drop it to act like one.
+    await page.route((url) => url.pathname === '/', async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace("style-src-attr 'unsafe-inline';", '');
+      expect(html.match(/content-security-policy" content="([^"]*)"/i)?.[1]).not.toContain(
+        'style-src-attr',
+      );
+      await route.fulfill({ response, body: html });
+    });
+    await page.goto('/');
+    const trap = page.locator('#contact-form input[name="botcheck"]');
+    await expect(trap).toBeHidden();
+    await expect(trap).toHaveCSS('display', 'none');
+  });
 });
 
 test.describe('contact form delivery', () => {
