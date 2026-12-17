@@ -484,16 +484,23 @@ test.describe('Cloudflare Web Analytics', () => {
   test('adds the beacon only when a token is set', async ({ page }) => {
     await page.goto('/');
     const beacon = page.locator(`script[src="${BEACON}"]`);
+    const preconnect = page.locator('link[rel="preconnect"][href="https://cloudflareinsights.com"]');
     if (TOKEN) {
-      // A build with a token (local .env): one deferred beacon carrying it.
+      // A build with a token (local .env): one deferred beacon carrying it,
+      // and an early connection to the host it reports to.
       await expect(beacon).toHaveCount(1);
       await expect(beacon).toHaveAttribute('defer', '');
       expect(JSON.parse((await beacon.getAttribute('data-cf-beacon'))!)).toEqual({
         token: TOKEN,
       });
+      await expect(preconnect).toHaveCount(1);
+      // Credentialed, like sendBeacon's report, so the report reuses it.
+      await expect(preconnect).not.toHaveAttribute('crossorigin');
     } else {
-      // CI, forks and previews without the variable send nothing.
+      // CI, forks and previews without the variable send nothing, and don't
+      // open a connection to Cloudflare either.
       await expect(beacon).toHaveCount(0);
+      await expect(preconnect).toHaveCount(0);
     }
   });
 
@@ -533,6 +540,74 @@ test.describe('Cloudflare Web Analytics', () => {
     await page.goto('/');
     expect((await sent).postData()).toContain('"token":"test-token"');
     expect(violations).toEqual([]);
+  });
+});
+
+test.describe('page weight', () => {
+  for (const path of ['/', '/about']) {
+    test(`${path} inlines its CSS instead of blocking on stylesheets`, async ({ page }) => {
+      const errors = trackErrors(page);
+      await page.goto(path);
+      await expect(page.locator('link[rel="stylesheet"]')).toHaveCount(0);
+      expect(await page.locator('style').count()).toBeGreaterThan(0);
+      // The inlined CSS is applied: the CSP's style hashes cover it.
+      expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain(
+        'Plus Jakarta Sans',
+      );
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('preloads exactly the font files the page uses', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const preloads = await page
+      .locator('link[rel="preload"][as="font"]')
+      .evaluateAll((links) => links.map((l) => new URL((l as HTMLLinkElement).href).pathname));
+    expect(preloads).toHaveLength(2);
+    // Each preload matches an @font-face src in the inlined CSS, so the font
+    // downloads once and the preload isn't wasted.
+    const css = (await page.locator('style').allTextContents()).join('');
+    for (const href of preloads) expect(css).toContain(href);
+    const fetched = await page.evaluate(() =>
+      performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname),
+    );
+    for (const href of preloads) expect(fetched.filter((p) => p === href)).toHaveLength(1);
+  });
+
+  test.describe('team photos on a phone', () => {
+    test.use({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2 });
+
+    test('download a file sized for the cropped photo, not the screen', async ({ page }) => {
+      await page.goto('/about');
+      const photos = page.locator('img.profile__img');
+      expect(await photos.count()).toBeGreaterThan(0);
+      for (const img of await photos.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await expect(img).toHaveJSProperty('complete', true);
+        const { picked, drawn, name } = await img.evaluate((el: HTMLImageElement) => {
+          // The pixel width of the file the browser picked, from its srcset `w`
+          // descriptor (naturalWidth is scaled by the srcset density, so it can't tell).
+          const chosen = new URL(el.currentSrc).pathname;
+          const entry = el.srcset
+            .split(',')
+            .map((c) => c.trim().split(/\s+/))
+            .find(([url]) => new URL(url, location.href).pathname === chosen);
+          // object-fit: cover draws the image at least as wide as the frame, and
+          // as tall: a photo wider than the frame (e.g. square) is drawn wider.
+          const aspect = el.naturalWidth / el.naturalHeight;
+          return {
+            picked: entry ? parseInt(entry[1], 10) : el.naturalWidth,
+            drawn: Math.max(el.offsetWidth, el.offsetHeight * aspect),
+            name: el.alt,
+          };
+        });
+        // 2x detail after the crop (1px of rounding slack), but not a file
+        // meant for desktops.
+        expect(picked, name).toBeGreaterThanOrEqual(drawn * 2 - 2);
+        expect(picked, name).toBeLessThanOrEqual(drawn * 2 * 1.25);
+      }
+    });
   });
 });
 

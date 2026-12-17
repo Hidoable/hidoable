@@ -86,12 +86,20 @@ const jsonLd = {
     */}
     {
       PUBLIC_CF_ANALYTICS_TOKEN && (
-        <script
-          is:inline
-          defer
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon={JSON.stringify({ token: PUBLIC_CF_ANALYTICS_TOKEN })}
-        />
+        <>
+          {/*
+            The beacon reports to cloudflareinsights.com; connecting early saves a
+            round trip. No crossorigin: sendBeacon sends with credentials, and an
+            anonymous preconnect would open a connection it can't reuse.
+          */}
+          <link rel="preconnect" href="https://cloudflareinsights.com" />
+          <script
+            is:inline
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: PUBLIC_CF_ANALYTICS_TOKEN })}
+          />
+        </>
       )
     }
   </head>
