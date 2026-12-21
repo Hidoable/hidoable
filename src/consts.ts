@@ -407,6 +407,10 @@ export const FAQ: {
           a: 'Choose a template if you want something good, fast and affordable. Go custom if your idea needs its own look or does something a template can’t. Not sure? We’ll help you decide on the first call.',
         },
         {
+          q: 'Do you create logos, icons or other assets?',
+          a: 'We create simple logos, from $75. Templates come with icons and other assets built in. If you’d like custom icons or assets, you’d supply those and we’ll work them into the design.',
+        },
+        {
           q: 'How does payment work?',
           a: 'A signed agreement and a deposit get your project started. Your written quote sets out the deposit, the full price and when each payment is due, so there are no surprises.',
         },
