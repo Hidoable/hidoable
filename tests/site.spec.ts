@@ -1560,6 +1560,22 @@ test.describe('mobile menu', () => {
   });
 });
 
+test.describe('mobile menu on a short screen', () => {
+  test('scrolls, so the last link can be reached', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 360 }); // a phone on its side
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const panel = (await page.locator('#main-nav').boundingBox())!;
+    expect(panel.y + panel.height).toBeLessThanOrEqual(360);
+
+    const last = page.locator('#more-list a').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await last.click();
+    await expect(page).toHaveURL(/\/faq\/?$/);
+  });
+});
+
 test.describe('mobile menu without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -1656,6 +1672,23 @@ test.describe('faq page', () => {
 
 test.describe('faq page without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('jump links leave the heading clear of the header on a phone', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // jump at once, no smooth scroll
+    await page.setViewportSize({ width: 375, height: 700 });
+    for (const group of FAQ.groups) {
+      await page.goto('/faq');
+      await page
+        .getByRole('navigation', { name: 'FAQ sections' })
+        .getByRole('link', { name: group.title })
+        .click();
+      const heading = page.locator(`#${group.id} h2`);
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      const header = (await page.locator('.header').boundingBox())!;
+      const title = (await heading.boundingBox())!;
+      expect(title.y, `${group.title} heading`).toBeGreaterThanOrEqual(header.y + header.height);
+    }
+  });
 
   test('answers still open', async ({ page }) => {
     await page.goto('/faq');
