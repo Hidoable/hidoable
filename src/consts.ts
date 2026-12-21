@@ -353,7 +353,7 @@ export const PRICING = {
     'Your final price is confirmed in a written quote after our first call.',
     'Work beyond a care plan’s included time is billed separately.',
     'Prices don’t include hosting, domain or app store fees (Apple charges $99/year for a developer account, Google Play a one-time $25).',
-    'For websites and blogs, we recommend hosting on Netlify’s Personal plan, currently $9/month. Its free plan puts a “Powered by Netlify” badge on your site.',
+    'For websites and blogs, we recommend hosting on Netlify’s Personal plan, currently $9/month. Its free plan adds a “Powered by Netlify” badge to new public sites.',
     'A website revamp stays on your current platform, and its plan fees stay with you.',
   ],
 };
