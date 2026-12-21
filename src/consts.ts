@@ -400,7 +400,7 @@ export const FAQ: {
         },
         {
           q: 'How long will it take?',
-          a: `Starting from a template takes ${PRICING.templates.time.toLowerCase()}. Custom work ${PRICING.custom.time.replace('Usually', 'usually takes')}, and a website revamp about 2–4.`,
+          a: `Starting from a template takes ${PRICING.templates.time.toLowerCase()}. Custom work ${PRICING.custom.time.replace('Usually', 'usually takes')}, and a website revamp takes about 2–4 weeks.`,
         },
         {
           q: 'Should I choose a template or go custom?',

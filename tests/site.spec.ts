@@ -1615,6 +1615,7 @@ test.describe('faq page', () => {
     for (const text of [
       'takes about 1–2 weeks',
       'Custom work usually takes 4–8 weeks',
+      'a website revamp takes about 2–4 weeks',
       `from $${PRICING.care.plans[0].price}/month`,
       `$${PRICING.care.plans[1].price}/month care plan`,
       `$${PRICING.care.diy.price}, one time`,
