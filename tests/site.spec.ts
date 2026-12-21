@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { loadEnv } from 'vite';
-import { ABOUT, CONTACT, FAQ, NAV, OFFER, PRICING, SITE, TEAM } from '../src/consts';
+import { ABOUT, CONTACT, FAQ, NAV, NAV_MORE, OFFER, PRICING, SITE, TEAM } from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
 const HEADLINE = "Got an idea? Let's make it doable.";
@@ -1342,9 +1342,9 @@ test.describe('layout and design', () => {
   test('header nav stays on one line and never overflows', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    const links = page.locator('.header nav a');
+    const links = page.locator('#main-nav > ul > li > a, #more-toggle');
     const menuButton = page.getByRole('button', { name: 'Menu' });
-    for (const width of [375, 667, 768, 801, 1024, 1280]) {
+    for (const width of [375, 667, 768, 896, 897, 1024, 1280]) {
       await page.setViewportSize({ width, height: 700 });
       const layout = await page.evaluate(() => {
         const inner = document.querySelector('.header__inner')!;
@@ -1360,8 +1360,8 @@ test.describe('layout and design', () => {
       });
       expect(layout.overflow, `header overflow at ${width}px`).toBeLessThanOrEqual(0);
       expect(layout.docWidth, `page width at ${width}px`).toBeLessThanOrEqual(width);
-      if (width > 800) {
-        // Full nav on one line from 801px up (no "What we / do" wrapping), no menu button.
+      if (width > 896) {
+        // Full nav on one line from 897px up (no "What we / do" wrapping), no menu button.
         await expect(menuButton, `menu button at ${width}px`).toBeHidden();
         for (const link of await links.all()) await expect(link).toBeVisible();
         expect(layout.tallest, `link height at ${width}px`).toBeLessThan(30);
@@ -1425,6 +1425,77 @@ test.describe('layout and design', () => {
     );
     for (const { sel, radius } of radii) {
       expect(radius, `border-radius of ${sel}`).toBe('0px');
+    }
+  });
+});
+
+test.describe('More dropdown', () => {
+  test('opens on click and lists its pages', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: NAV_MORE.label });
+    const links = page.locator('#more-list a');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(links.first()).toBeHidden();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(links).toHaveText(NAV_MORE.items.map((item) => item.label));
+    const box = (await page.locator('#more-list').boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(1280);
+
+    await links.first().click();
+    await expect(page).toHaveURL(/\/faq\/?$/);
+    await expect(page.locator('#more-list a[aria-current="page"]')).toHaveText('FAQ');
+  });
+
+  test('works with the keyboard: Enter opens, Escape closes and returns focus', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: NAV_MORE.label });
+    const first = page.locator('#more-list a').first();
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(first).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(first).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+
+  test('closes when clicking or tabbing elsewhere', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: NAV_MORE.label });
+    const last = page.locator('#more-list a').last();
+    await toggle.click();
+    await expect(last).toBeVisible();
+    await page.mouse.click(200, 500);
+    await expect(last).toBeHidden();
+
+    await toggle.click();
+    await last.focus();
+    await page.keyboard.press('Tab');
+    await expect(last).toBeHidden();
+  });
+
+  test('its links are listed in the phone menu, without a second dropdown', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.locator('#more-toggle')).toBeHidden();
+    for (const item of NAV_MORE.items) {
+      await expect(page.locator('#more-list').getByRole('link', { name: item.label })).toBeVisible();
+    }
+  });
+});
+
+test.describe('More dropdown without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('its links show in the nav', async ({ page }) => {
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      await expect(page.locator('#more-toggle')).toBeHidden();
+      await expect(page.locator('#more-list a').first()).toBeVisible();
     }
   });
 });

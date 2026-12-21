@@ -19,6 +19,13 @@ export const NAV = [
   { href: '#contact', label: 'Contact' },
 ];
 
+// Links under "More" in the header: a dropdown on wide screens, listed with
+// the other links in the phone menu. Add new pages here.
+export const NAV_MORE = {
+  label: 'More',
+  items: [{ href: '/faq', label: 'FAQ' }],
+};
+
 // About page (/about).
 export const ABOUT = {
   title: 'About us — Doable',
