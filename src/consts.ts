@@ -19,6 +19,13 @@ export const NAV = [
   { href: '#contact', label: 'Contact' },
 ];
 
+// Links under "More" in the header: a dropdown on wide screens, listed with
+// the other links in the phone menu. Add new pages here.
+export const NAV_MORE = {
+  label: 'More',
+  items: [{ href: '/faq', label: 'FAQ' }],
+};
+
 // About page (/about).
 export const ABOUT = {
   title: 'About us — Doable',
@@ -355,5 +362,150 @@ export const PRICING = {
     'Prices don’t include hosting, domain or app store fees (Apple charges $99/year for a developer account, Google Play a one-time $25).',
     'For websites and blogs, we recommend hosting on Netlify’s Personal plan, currently $9/month. Its free plan adds a “Powered by Netlify” badge to new public sites.',
     'A website revamp stays on your current platform, and its plan fees stay with you.',
+  ],
+};
+
+// FAQ page (/faq). Prices and timelines come from PRICING above, so the
+// answers can't drift from the price list.
+const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+const [newPage, reusedPage] = PRICING.templates.extraPages.items;
+const revamp = PRICING.custom.items.find((item) => item.name === 'Website revamp');
+const [sitePlan, appPlan] = PRICING.care.plans;
+
+export type FaqGroup = { id: string; title: string; items: { q: string; a: string }[] };
+
+export const FAQ: {
+  title: string;
+  description: string;
+  eyebrow: string;
+  heading: string;
+  ctaEyebrow: string;
+  ctaHeading: string;
+  groups: FaqGroup[];
+} = {
+  title: 'FAQ — Doable',
+  description:
+    'Answers about cost, timelines, ownership and support for websites, blogs, web apps and mobile apps built by Doable.',
+  eyebrow: 'FAQ',
+  heading: 'Questions, answered',
+  ctaEyebrow: 'Still wondering?',
+  ctaHeading: 'Ask us anything',
+  groups: [
+    {
+      id: 'general',
+      title: 'General',
+      items: [
+        {
+          q: 'How do we get started?',
+          a: `Send us a note through the contact form or email ${SITE.email}. We’ll set up a call, by phone or video, then send you a written quote.`,
+        },
+        {
+          q: 'How long will it take?',
+          a: `Starting from a template takes ${PRICING.templates.time.toLowerCase()}. Custom work ${PRICING.custom.time.replace('Usually', 'usually takes')}, and a website revamp takes about 2–4 weeks.`,
+        },
+        {
+          q: 'Should I choose a template or go custom?',
+          a: 'Choose a template if you want something good, fast and affordable. Go custom if your idea needs its own look or does something a template can’t. Not sure? We’ll help you decide on the first call.',
+        },
+        {
+          q: 'Do you create logos, icons or other assets?',
+          a: 'We create simple logos, from $75. Templates come with icons and other assets built in. If you’d like custom icons or assets, you’d supply those and we’ll work them into the design.',
+        },
+        {
+          q: 'How does payment work?',
+          a: 'A signed agreement and a deposit get your project started. Your written quote sets out the deposit, the full price and when each payment is due, so there are no surprises.',
+        },
+        {
+          q: 'Who owns it when it’s done?',
+          a: 'You do, once the final payment is in. You also choose where the code lives: we can transfer it to your own account, or keep it in ours and look after it for you. We put your choice in the contract.',
+        },
+        {
+          q: 'What do I need if I want the code transferred?',
+          a: 'A free GitHub account, which is where the code lives. We’ll help you set it up and move everything over together, including your hosting and editor.',
+        },
+        {
+          q: 'What happens if something breaks after launch?',
+          a: `Tell us and we’ll look into it. If it’s a bug in what we built, we’ll fix it free for the first 30 days. After that, our care plans, from ${usd(sitePlan.price)}/month, cover updates, monitoring and a set amount of small edits or fixes each month, or we can quote fixes as they come up.`,
+        },
+      ],
+    },
+    {
+      id: 'websites-blogs',
+      title: 'Websites & blogs',
+      items: [
+        {
+          q: 'What does it cost to keep my site online?',
+          a: 'For hosting, we recommend Netlify’s Personal plan, currently $9/month. You’ll also pay a yearly fee for your domain name. These aren’t included in our price.',
+        },
+        {
+          q: 'Do I need to buy a domain first?',
+          a: 'No. If you have one, we’ll connect it. If you don’t, we’ll help you choose and buy one, always in your name.',
+        },
+        {
+          q: 'Can I update the site myself?',
+          a: `Yes. Every website and blog comes with an easy editor: click the text, change it, save, and it’s live in about a minute. A 30-minute training is ${usd(PRICING.care.diy.price)}, ${PRICING.care.diy.unit}. New pages and design changes come through us.`,
+        },
+        {
+          q: 'What’s included in a template build?',
+          a: `Up to 5 pages and 2 rounds of revisions. Extra pages are ${usd(newPage.each ?? 0)} each, or ${usd(reusedPage.each ?? 0)} if they reuse one of your layouts.`,
+        },
+        {
+          q: 'Can you refresh the site I already have?',
+          a: `Yes. A revamp gives your Squarespace, Wix or similar site a fresh design, usually for ${usd(revamp?.min ?? 0)}–${usd(revamp?.max ?? 0)}. It stays on your current platform. If you’ve outgrown that platform, we can build you a new site instead.`,
+        },
+        {
+          q: 'Do you write the text?',
+          a: 'Our prices assume you provide the final text. If you’d like us to write it, we’ll quote that separately.',
+        },
+      ],
+    },
+    {
+      id: 'web-apps',
+      title: 'Web apps',
+      items: [
+        {
+          q: 'What’s the difference between a website and a web app?',
+          a: 'A website is something people visit and read. A web app is something they log into and use, like booking, paying or checking their account.',
+        },
+        {
+          q: 'What can a web app do?',
+          a: 'Common examples are bookings, payments and customer accounts. Tell us what you’d like people to be able to do, and we’ll tell you what it takes.',
+        },
+        {
+          q: 'What will it cost to run each month?',
+          a: 'It depends on how many people use it and what it does. Every web app quote includes an estimate of the monthly running costs.',
+        },
+        {
+          q: 'Can you build a patient portal?',
+          a: 'Not at the moment. We don’t currently build portals that handle patient or medical records. We can build a practice’s website and link it to the portal you already use.',
+        },
+      ],
+    },
+    {
+      id: 'mobile-apps',
+      title: 'Mobile apps',
+      items: [
+        {
+          q: 'Do you build for iPhone and Android?',
+          a: 'Yes, both, from first prototype to store release.',
+        },
+        {
+          q: 'What do the app stores charge?',
+          a: 'Apple charges $99/year for a developer account, and Google Play charges $25 once. Those fees are separate from our price.',
+        },
+        {
+          q: 'Whose name is the app published under?',
+          a: 'Yours. We’ll help you set up your own developer accounts, so the app stays with you.',
+        },
+        {
+          q: 'How long does app review take?',
+          a: 'Usually a few days. We handle the submission and any follow-up questions from the stores.',
+        },
+        {
+          q: 'Do I need to keep updating it?',
+          a: `Yes, a little. Phones and store rules change every year, and apps need to keep up. Our ${usd(appPlan.price)}/month care plan covers those updates.`,
+        },
+      ],
+    },
   ],
 };

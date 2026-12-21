@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { loadEnv } from 'vite';
-import { ABOUT, CONTACT, NAV, OFFER, PRICING, SITE, TEAM } from '../src/consts';
+import { ABOUT, CONTACT, FAQ, NAV, NAV_MORE, OFFER, PRICING, SITE, TEAM } from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
 const HEADLINE = "Got an idea? Let's make it doable.";
@@ -1344,9 +1344,9 @@ test.describe('layout and design', () => {
   test('header nav stays on one line and never overflows', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    const links = page.locator('.header nav a');
+    const links = page.locator('#main-nav > ul > li > a, #more-toggle');
     const menuButton = page.getByRole('button', { name: 'Menu' });
-    for (const width of [375, 667, 768, 801, 1024, 1280]) {
+    for (const width of [375, 667, 768, 896, 897, 1024, 1280]) {
       await page.setViewportSize({ width, height: 700 });
       const layout = await page.evaluate(() => {
         const inner = document.querySelector('.header__inner')!;
@@ -1362,8 +1362,8 @@ test.describe('layout and design', () => {
       });
       expect(layout.overflow, `header overflow at ${width}px`).toBeLessThanOrEqual(0);
       expect(layout.docWidth, `page width at ${width}px`).toBeLessThanOrEqual(width);
-      if (width > 800) {
-        // Full nav on one line from 801px up (no "What we / do" wrapping), no menu button.
+      if (width > 896) {
+        // Full nav on one line from 897px up (no "What we / do" wrapping), no menu button.
         await expect(menuButton, `menu button at ${width}px`).toBeHidden();
         for (const link of await links.all()) await expect(link).toBeVisible();
         expect(layout.tallest, `link height at ${width}px`).toBeLessThan(30);
@@ -1431,6 +1431,77 @@ test.describe('layout and design', () => {
   });
 });
 
+test.describe('More dropdown', () => {
+  test('opens on click and lists its pages', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: NAV_MORE.label });
+    const links = page.locator('#more-list a');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(links.first()).toBeHidden();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(links).toHaveText(NAV_MORE.items.map((item) => item.label));
+    const box = (await page.locator('#more-list').boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(1280);
+
+    await links.first().click();
+    await expect(page).toHaveURL(/\/faq\/?$/);
+    await expect(page.locator('#more-list a[aria-current="page"]')).toHaveText('FAQ');
+  });
+
+  test('works with the keyboard: Enter opens, Escape closes and returns focus', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: NAV_MORE.label });
+    const first = page.locator('#more-list a').first();
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(first).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(first).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+
+  test('closes when clicking or tabbing elsewhere', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: NAV_MORE.label });
+    const last = page.locator('#more-list a').last();
+    await toggle.click();
+    await expect(last).toBeVisible();
+    await page.mouse.click(200, 500);
+    await expect(last).toBeHidden();
+
+    await toggle.click();
+    await last.focus();
+    await page.keyboard.press('Tab');
+    await expect(last).toBeHidden();
+  });
+
+  test('its links are listed in the phone menu, without a second dropdown', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.locator('#more-toggle')).toBeHidden();
+    for (const item of NAV_MORE.items) {
+      await expect(page.locator('#more-list').getByRole('link', { name: item.label })).toBeVisible();
+    }
+  });
+});
+
+test.describe('More dropdown without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('its links show in the nav', async ({ page }) => {
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      await expect(page.locator('#more-toggle')).toBeHidden();
+      await expect(page.locator('#more-list a').first()).toBeVisible();
+    }
+  });
+});
+
 test.describe('mobile menu', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
@@ -1491,6 +1562,22 @@ test.describe('mobile menu', () => {
   });
 });
 
+test.describe('mobile menu on a short screen', () => {
+  test('scrolls, so the last link can be reached', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 360 }); // a phone on its side
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const panel = (await page.locator('#main-nav').boundingBox())!;
+    expect(panel.y + panel.height).toBeLessThanOrEqual(360);
+
+    const last = page.locator('#more-list a').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await last.click();
+    await expect(page).toHaveURL(/\/faq\/?$/);
+  });
+});
+
 test.describe('mobile menu without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -1503,6 +1590,114 @@ test.describe('mobile menu without JavaScript', () => {
     }
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(375);
+  });
+});
+
+test.describe('faq page', () => {
+  test('shows every question and answer from the data, without errors', async ({ page }) => {
+    const errors = trackErrors(page);
+    const response = await page.goto('/faq');
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle(FAQ.title);
+    await expect(page.getByRole('heading', { level: 1, name: FAQ.heading })).toBeAttached();
+    await expect(page.locator('h1')).toHaveCount(1);
+
+    for (const group of FAQ.groups) {
+      const section = page.getByRole('region', { name: group.title });
+      await expect(section.locator('summary h3')).toHaveText(group.items.map(({ q }) => q));
+      await expect(section.locator('details p')).toHaveText(group.items.map(({ a }) => a));
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('prices and timelines match the price list', async ({ page }) => {
+    await page.goto('/faq');
+    const main = page.locator('main');
+    const revamp = PRICING.custom.items.find((item) => item.name === 'Website revamp')!;
+    for (const text of [
+      'takes about 1–2 weeks',
+      'Custom work usually takes 4–8 weeks',
+      'a website revamp takes about 2–4 weeks',
+      `from $${PRICING.care.plans[0].price}/month`,
+      `$${PRICING.care.plans[1].price}/month care plan`,
+      `$${PRICING.care.diy.price}, one time`,
+      ...PRICING.templates.extraPages.items.map((item) => `$${item.each}`),
+      `$${revamp.min!.toLocaleString('en-US')}–$${revamp.max!.toLocaleString('en-US')}`,
+    ]) {
+      await expect(main).toContainText(text);
+    }
+  });
+
+  test('answers open and close with the keyboard', async ({ page }) => {
+    await page.goto('/faq');
+    const item = page.locator('.faq-item').first();
+    const answer = item.locator('p');
+    await expect(answer).toBeHidden();
+    await item.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(answer).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(answer).toBeHidden();
+  });
+
+  test('jump links go to each section', async ({ page }) => {
+    await page.goto('/faq');
+    const jump = page.getByRole('navigation', { name: 'FAQ sections' });
+    await expect(jump.getByRole('link')).toHaveCount(FAQ.groups.length);
+    for (const group of FAQ.groups) {
+      await jump.getByRole('link', { name: group.title }).click();
+      await expect(page).toHaveURL(new RegExp(`#${group.id}$`));
+      await expect(page.locator(`#${group.id}`)).toBeInViewport();
+    }
+  });
+
+  test('is linked from the footer, the pricing section and the sitemap', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/');
+    const footer = page.getByRole('navigation', { name: 'Footer' });
+    await expect(footer.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
+    await page.locator('#pricing').getByRole('link', { name: 'Read our FAQ' }).click();
+    await expect(page).toHaveURL(/\/faq\/?$/);
+    expect(await (await request.get('/sitemap-0.xml')).text()).toContain('hidoable.com/faq/');
+  });
+
+  test('has no horizontal scroll on a phone, even with every answer open', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/faq');
+    await page
+      .locator('details')
+      .evaluateAll((els) => els.forEach((el) => el.setAttribute('open', '')));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+});
+
+test.describe('faq page without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('jump links leave the heading clear of the header on a phone', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // jump at once, no smooth scroll
+    await page.setViewportSize({ width: 375, height: 700 });
+    for (const group of FAQ.groups) {
+      await page.goto('/faq');
+      await page
+        .getByRole('navigation', { name: 'FAQ sections' })
+        .getByRole('link', { name: group.title })
+        .click();
+      const heading = page.locator(`#${group.id} h2`);
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      const header = (await page.locator('.header').boundingBox())!;
+      const title = (await heading.boundingBox())!;
+      expect(title.y, `${group.title} heading`).toBeGreaterThanOrEqual(header.y + header.height);
+    }
+  });
+
+  test('answers still open', async ({ page }) => {
+    await page.goto('/faq');
+    const item = page.locator('.faq-item').first();
+    await item.locator('summary').click();
+    await expect(item.locator('p')).toBeVisible();
   });
 });
 

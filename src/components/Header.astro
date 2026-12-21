@@ -1,8 +1,11 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
 import Logo from './Logo.astro';
-import { SITE, NAV } from '../consts';
+import { SITE, NAV, NAV_MORE } from '../consts';
 import { MENU_INIT } from '../lib/inline-scripts.mjs';
+
+const path = Astro.url.pathname.replace(/\/$/, '');
+const inMore = NAV_MORE.items.some((item) => item.href === path);
 ---
 
 <header class="header">
@@ -29,10 +32,33 @@ import { MENU_INIT } from '../lib/inline-scripts.mjs';
           <li>
             <a
               href={item.href.startsWith('#') ? `/${item.href}` : item.href}
-              aria-current={item.href === Astro.url.pathname.replace(/\/$/, '') ? 'page' : undefined}
+              aria-current={item.href === path ? 'page' : undefined}
             >{item.label}</a>
           </li>
         ))}
+        {/* A dropdown on wide screens. In the phone menu, and without
+            JavaScript, the button is hidden and its links are simply listed. */}
+        <li class="more">
+          <button
+            type="button"
+            class:list={['more__toggle', { 'more__toggle--current': inMore }]}
+            id="more-toggle"
+            aria-expanded="false"
+            aria-controls="more-list"
+          >
+            {NAV_MORE.label}
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+              <path d="M5 9l7 7 7-7"></path>
+            </svg>
+          </button>
+          <ul class="more__list" id="more-list">
+            {NAV_MORE.items.map((item) => (
+              <li>
+                <a href={item.href} aria-current={item.href === path ? 'page' : undefined}>{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </li>
       </ul>
     </nav>
     <ThemeToggle />
@@ -89,10 +115,74 @@ import { MENU_INIT } from '../lib/inline-scripts.mjs';
     color: var(--text);
   }
   /* The page you're on (e.g. About): full-strength text with a butter underline. */
-  nav a[aria-current='page'] {
+  nav a[aria-current='page'],
+  .more__toggle--current {
     color: var(--text);
     background: linear-gradient(var(--sun), var(--sun)) left bottom / 100% 35% no-repeat;
   }
+  .more {
+    position: relative;
+  }
+  .more__toggle {
+    display: none;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    font: inherit;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .more__toggle:hover,
+  .more__toggle[aria-expanded='true'],
+  .more__toggle--current {
+    color: var(--text);
+  }
+  .more__toggle svg {
+    transition: transform 0.2s ease;
+  }
+  .more__toggle path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: square;
+  }
+  .more__toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  @media (min-width: 56.01rem) {
+    .header[data-menu] .more__toggle {
+      display: inline-flex;
+    }
+    .header[data-menu] .more__list {
+      display: none;
+      position: absolute;
+      top: calc(100% + 0.75rem);
+      right: 0;
+      flex-direction: column;
+      gap: 0;
+      min-width: 10rem;
+      padding: 0.4rem 0;
+      background: var(--bg);
+      border: 1.5px solid var(--paper-line);
+      box-shadow: 4px 4px 0 var(--paper-line);
+    }
+    .header[data-menu] .more__toggle[aria-expanded='true'] + .more__list {
+      display: flex;
+    }
+    .header[data-menu] .more__list a {
+      display: block;
+      padding: 0.5rem 1rem;
+    }
+    .header[data-menu] .more__list a:hover,
+    .header[data-menu] .more__list a[aria-current='page'] {
+      background: var(--bg-subtle);
+    }
+  }
+
   .menu-toggle {
     display: none;
     place-items: center;
@@ -127,10 +217,15 @@ import { MENU_INIT } from '../lib/inline-scripts.mjs';
     transform: translateY(-5px) rotate(-45deg);
   }
 
-  /* The full nav needs about 47rem on one line (brand, five links, toggle), so
-     collapse below 50rem to leave headroom. Labels never wrap mid-link. */
-  @media (max-width: 50rem) {
-    /* Without JavaScript the links wrap onto a second row so they all stay reachable. */
+  /* The full nav needs about 52rem on one line (brand, six links, More, toggle),
+     so collapse below 56rem to leave headroom. Labels never wrap mid-link. */
+  @media (max-width: 56rem) {
+    /* Without JavaScript the links wrap onto more rows so they all stay
+       reachable. The taller header doesn't stick, or it would cover the
+       headings that in-page links jump to. */
+    .header:not([data-menu]) {
+      position: static;
+    }
     .header:not([data-menu]) .header__inner {
       flex-wrap: wrap;
       height: auto;
@@ -161,6 +256,12 @@ import { MENU_INIT } from '../lib/inline-scripts.mjs';
       left: 0;
       right: 0;
       margin: 0;
+      /* On short screens (a phone on its side) the panel scrolls instead of
+         running off the bottom. 4rem + 1px is the header above it. */
+      max-height: calc(100vh - 4rem - 1px);
+      max-height: calc(100dvh - 4rem - 1px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background: var(--bg);
       border-bottom: 1px solid var(--border);
       box-shadow: 0 12px 24px -16px rgb(0 0 0 / 0.35);
@@ -188,6 +289,11 @@ import { MENU_INIT } from '../lib/inline-scripts.mjs';
       margin-inline: auto;
       padding: 0.5rem var(--gutter) 1rem;
     }
+    .header[data-menu] .more__list {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
     .header[data-menu] nav a {
       display: flex;
       align-items: center;
@@ -206,6 +312,7 @@ import { MENU_INIT } from '../lib/inline-scripts.mjs';
 
   @media (prefers-reduced-motion: reduce) {
     .bar,
+    .more__toggle svg,
     .header[data-menu] nav,
     .header[data-menu='open'] nav {
       transition: none;
@@ -219,7 +326,7 @@ import { MENU_INIT } from '../lib/inline-scripts.mjs';
   const nav = document.getElementById('main-nav');
 
   if (header && button && nav) {
-    const mobile = window.matchMedia('(max-width: 50rem)');
+    const mobile = window.matchMedia('(max-width: 56rem)');
 
     const setOpen = (open: boolean) => {
       header.dataset.menu = open ? 'open' : 'closed';
@@ -254,5 +361,33 @@ import { MENU_INIT } from '../lib/inline-scripts.mjs';
 
     // Growing past the breakpoint shows the full nav again; don't leave it "open".
     mobile.addEventListener('change', () => setOpen(false));
+  }
+
+  // The "More" dropdown: opens on click, and closes with Escape, after picking
+  // a link, or when the click or focus goes elsewhere.
+  const more = document.querySelector<HTMLElement>('.more');
+  const moreToggle = document.getElementById('more-toggle');
+
+  if (more && moreToggle) {
+    const isOpen = () => moreToggle.getAttribute('aria-expanded') === 'true';
+    const setMore = (open: boolean) => moreToggle.setAttribute('aria-expanded', String(open));
+
+    moreToggle.addEventListener('click', () => setMore(!isOpen()));
+    more.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) setMore(false);
+    });
+    more.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setMore(false);
+        moreToggle.focus();
+      }
+    });
+    more.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && !more.contains(next)) setMore(false);
+    });
+    document.addEventListener('click', (event) => {
+      if (isOpen() && !more.contains(event.target as Node)) setMore(false);
+    });
   }
 </script>
