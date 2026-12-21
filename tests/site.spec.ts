@@ -1140,6 +1140,7 @@ test.describe('pricing', () => {
     await expect(page.locator('#pricing')).toContainText(
       'Prices don’t include hosting, domain or app store fees',
     );
+    await expect(page.locator('#pricing')).toContainText('Netlify’s Personal plan, currently $9/month');
   });
 
   test('has a nav link and fits on a phone', async ({ page }) => {
