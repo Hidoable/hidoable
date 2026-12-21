@@ -86,6 +86,7 @@ import { SITE, PRICING } from '../consts';
         <AnimatedHeading text={PRICING.heading} />
       </div>
       <PricingMenu />
+      <p class="pricing-faq">Have a question? <a href="/faq">Read our FAQ</a>.</p>
     </div>
   </section>
 
@@ -128,6 +129,9 @@ import { SITE, PRICING } from '../consts';
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .pricing-faq {
     margin-top: 2rem;
   }
 </style>

@@ -1,0 +1,172 @@
+---
+// FAQ: questions grouped by what we build. Answers are native <details>, so
+// they open with a keyboard and without JavaScript. Copy lives in src/consts.ts.
+import Base from '../layouts/Base.astro';
+import AnimatedHeading from '../components/AnimatedHeading.astro';
+import SectionTrack from '../components/SectionTrack.astro';
+import { FAQ } from '../consts';
+---
+
+<Base title={FAQ.title} description={FAQ.description}>
+  <!-- Hero -->
+  <section class="section faq-hero section-reveal section-reveal--instant">
+    <div class="container">
+      <p class="eyebrow reveal-fade">{FAQ.eyebrow}</p>
+      <AnimatedHeading level={1} text={FAQ.heading} reveal="instant" />
+      <nav class="faq-jump hero__cta reveal-fade" aria-label="FAQ sections">
+        <ul>
+          {FAQ.groups.map((group) => <li><a href={`#${group.id}`}>{group.title}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <SectionTrack toneFrom="default" toneTo="subtle" exit="left" enter="right" />
+
+  <!-- Questions -->
+  <div class="section section--subtle">
+    <div class="container faq-groups">
+      {
+        FAQ.groups.map((group) => (
+          <section class="faq-group" id={group.id} aria-labelledby={`${group.id}-title`}>
+            <h2 id={`${group.id}-title`}>{group.title}</h2>
+            <div>
+              {group.items.map(({ q, a }) => (
+                <details class="faq-item">
+                  <summary>
+                    <h3>{q}</h3>
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                      <path d="M5 9l7 7 7-7" />
+                    </svg>
+                  </summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <SectionTrack toneFrom="subtle" toneTo="default" exit="right" enter="left" />
+
+  <!-- Call to action -->
+  <section class="section section-reveal" id="ask-us">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow">{FAQ.ctaEyebrow}</p>
+        <AnimatedHeading text={FAQ.ctaHeading} />
+      </div>
+      <div class="faq-cta">
+        <a class="btn" href="/#contact">Get in touch</a>
+        <a class="btn btn--ghost" href="/#pricing">See pricing</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .faq-hero {
+    padding-block: clamp(4rem, 10vw, 7rem);
+  }
+  .faq-jump {
+    margin-top: 2rem;
+  }
+  .faq-jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .faq-jump a {
+    display: inline-block;
+    padding: 0.5rem 0.9rem;
+    border: 1.5px solid var(--paper-line);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+  .faq-jump a:hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .faq-groups {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5rem);
+  }
+  .faq-group {
+    display: grid;
+    gap: 1.25rem 3rem;
+    align-items: start;
+  }
+  /* Desktop: the group's title stays beside its questions while they scroll. */
+  @media (min-width: 48rem) {
+    .faq-group {
+      grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    }
+    .faq-group h2 {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .faq-item {
+    border-bottom: 1.5px solid var(--border);
+  }
+  .faq-item:first-child {
+    border-top: 1.5px solid var(--border);
+  }
+  .faq-item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item h3 {
+    font-size: 1.1rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .faq-item summary:hover h3 {
+    color: var(--accent-ink);
+  }
+  .faq-item svg {
+    flex: none;
+    transition: transform 0.2s ease;
+  }
+  .faq-item path {
+    fill: none;
+    stroke: var(--accent-ink);
+    stroke-width: 3;
+    stroke-linecap: square;
+  }
+  .faq-item[open] svg {
+    transform: rotate(180deg);
+  }
+  .faq-item p {
+    max-width: 40rem;
+    padding-bottom: 1.25rem;
+    color: var(--text-muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item svg {
+      transition: none;
+    }
+  }
+
+  .faq-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

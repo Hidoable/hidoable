@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { loadEnv } from 'vite';
-import { ABOUT, CONTACT, NAV, OFFER, PRICING, SITE, TEAM } from '../src/consts';
+import { ABOUT, CONTACT, FAQ, NAV, OFFER, PRICING, SITE, TEAM } from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
 const HEADLINE = "Got an idea? Let's make it doable.";
@@ -1501,6 +1501,96 @@ test.describe('mobile menu without JavaScript', () => {
     }
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(375);
+  });
+});
+
+test.describe('faq page', () => {
+  test('shows every question and answer from the data, without errors', async ({ page }) => {
+    const errors = trackErrors(page);
+    const response = await page.goto('/faq');
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle(FAQ.title);
+    await expect(page.getByRole('heading', { level: 1, name: FAQ.heading })).toBeAttached();
+    await expect(page.locator('h1')).toHaveCount(1);
+
+    for (const group of FAQ.groups) {
+      const section = page.getByRole('region', { name: group.title });
+      await expect(section.locator('summary h3')).toHaveText(group.items.map(({ q }) => q));
+      await expect(section.locator('details p')).toHaveText(group.items.map(({ a }) => a));
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('prices and timelines match the price list', async ({ page }) => {
+    await page.goto('/faq');
+    const main = page.locator('main');
+    const revamp = PRICING.custom.items.find((item) => item.name === 'Website revamp')!;
+    for (const text of [
+      'takes about 1–2 weeks',
+      'Custom work usually takes 4–8 weeks',
+      `from $${PRICING.care.plans[0].price}/month`,
+      `$${PRICING.care.plans[1].price}/month care plan`,
+      `$${PRICING.care.diy.price}, one time`,
+      ...PRICING.templates.extraPages.items.map((item) => `$${item.each}`),
+      `$${revamp.min!.toLocaleString('en-US')}–$${revamp.max!.toLocaleString('en-US')}`,
+    ]) {
+      await expect(main).toContainText(text);
+    }
+  });
+
+  test('answers open and close with the keyboard', async ({ page }) => {
+    await page.goto('/faq');
+    const item = page.locator('.faq-item').first();
+    const answer = item.locator('p');
+    await expect(answer).toBeHidden();
+    await item.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(answer).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(answer).toBeHidden();
+  });
+
+  test('jump links go to each section', async ({ page }) => {
+    await page.goto('/faq');
+    const jump = page.getByRole('navigation', { name: 'FAQ sections' });
+    await expect(jump.getByRole('link')).toHaveCount(FAQ.groups.length);
+    for (const group of FAQ.groups) {
+      await jump.getByRole('link', { name: group.title }).click();
+      await expect(page).toHaveURL(new RegExp(`#${group.id}$`));
+      await expect(page.locator(`#${group.id}`)).toBeInViewport();
+    }
+  });
+
+  test('is linked from the footer, the pricing section and the sitemap', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/');
+    const footer = page.getByRole('navigation', { name: 'Footer' });
+    await expect(footer.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
+    await page.locator('#pricing').getByRole('link', { name: 'Read our FAQ' }).click();
+    await expect(page).toHaveURL(/\/faq\/?$/);
+    expect(await (await request.get('/sitemap-0.xml')).text()).toContain('hidoable.com/faq/');
+  });
+
+  test('has no horizontal scroll on a phone, even with every answer open', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/faq');
+    await page
+      .locator('details')
+      .evaluateAll((els) => els.forEach((el) => el.setAttribute('open', '')));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+});
+
+test.describe('faq page without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('answers still open', async ({ page }) => {
+    await page.goto('/faq');
+    const item = page.locator('.faq-item').first();
+    await item.locator('summary').click();
+    await expect(item.locator('p')).toBeVisible();
   });
 });
 
