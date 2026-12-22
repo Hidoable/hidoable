@@ -99,9 +99,11 @@ Doable sets them up with the client and helps run them.
 
 - **Setting up the accounts:** the client creates each account with their own
   email and password. We never ask for, store or enter a client's password.
-- **Hosting costs:** before setup, tell the client the current Netlify price,
-  that the free plan shows a "Powered by Netlify" badge, and that every save
-  is a deploy that uses plan credits. The site pauses if the credits run out.
+- **Hosting costs:** we recommend Netlify's **Personal plan, $9/month** as of
+  2026-12-22. Recheck [Netlify's pricing](https://www.netlify.com/pricing/)
+  before setup, and tell the client the current price, that the free plan shows
+  a "Powered by Netlify" badge, and that every save is a deploy that uses plan
+  credits. The site pauses if the credits run out.
 - **Day to day, clients only need their TinaCloud login.** Editing doesn't
   need GitHub or Netlify.
 - **Seats:** the free plan allows **2 users per project**: the client plus one
