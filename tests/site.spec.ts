@@ -1836,3 +1836,64 @@ test.describe('about page', () => {
     });
   }
 });
+
+test.describe('email signature', () => {
+  const signaturePage = new URL('../docs/email-signature/kala.html', import.meta.url).href;
+
+  // The signature points at the live site; use this build's images instead.
+  test.beforeEach(async ({ page, request }) => {
+    await page.route('https://hidoable.com/email/*', async (route) => {
+      const response = await request.get(new URL(route.request().url()).pathname);
+      await route.fulfill({
+        status: response.status(),
+        contentType: response.headers()['content-type'],
+        body: await response.body(),
+      });
+    });
+  });
+
+  test('its images are on the site, at the addresses sent emails use', async ({ page }) => {
+    await page.goto(signaturePage);
+    const images = page.locator('#signature img');
+    await expect(images).toHaveCount(2);
+    for (const img of await images.all()) {
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+  });
+
+  test('the button copies the signature with its links and images', async ({ page }) => {
+    await page.goto(signaturePage);
+    // Read what lands on the clipboard by pasting it into an editable box, like
+    // an email app's signature field.
+    await page.getByRole('button', { name: 'Copy signature' }).click();
+    await expect(page.getByRole('status')).toContainText('Copied');
+    await page.evaluate(() => {
+      const box = document.createElement('div');
+      box.id = 'paste';
+      box.contentEditable = 'true';
+      document.body.append(box);
+      box.focus();
+    });
+    await page.keyboard.press('ControlOrMeta+V');
+    const pasted = page.locator('#paste');
+    await expect(pasted).toContainText('Kala Severe');
+    await expect(pasted).toContainText('Founder and CEO');
+    await expect(pasted.locator('img[src="https://hidoable.com/email/kala.png"]')).toHaveCount(1);
+    await expect(
+      pasted.locator('a[href^="https://hidoable.com"] img[src="https://hidoable.com/email/doable-logo.png"]'),
+    ).toHaveCount(1);
+  });
+
+  test('explains how to copy by hand when the browser refuses', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(document, 'execCommand', { value: () => false });
+    });
+    await page.goto(signaturePage);
+    await page.getByRole('button', { name: 'Copy signature' }).click();
+    await expect(page.getByRole('status')).toContainText('Press Ctrl+C');
+    // The signature is left selected, ready for the shortcut.
+    expect(await page.evaluate(() => getSelection()?.toString())).toContain('Kala Severe');
+  });
+});
