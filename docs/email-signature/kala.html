@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Email signature: Kala Severe</title>
+<!-- Open in a browser, press Copy, paste into your email app's signature box.
+     The images load from hidoable.com (public/email/), so don't move or rename
+     those files: emails already sent keep pointing at them. -->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; color: #2d2420; background: #fff; margin: 2rem; }
+  button { font: inherit; font-weight: 700; margin-top: 2rem; padding: .5rem 1rem; background: #f08a4e; color: #2d2420; border: 2px solid #2d2420; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="signature">
+<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+  <tr>
+    <td style="padding:0 18px 0 0;vertical-align:middle;">
+      <img src="https://hidoable.com/email/kala.png" width="96" height="118" alt="Kala Severe" style="display:block;border:0;width:96px;height:118px;">
+    </td>
+    <td style="padding:0;vertical-align:middle;font-family:'Plus Jakarta Sans','Segoe UI',Helvetica,Arial,sans-serif;">
+      <div style="font-size:18px;line-height:24px;font-weight:bold;color:#2d2420;">Kala Severe</div>
+      <div style="font-size:14px;line-height:20px;color:#6b5a50;">Founder and CEO</div>
+      <div style="padding:12px 0 4px 0;"><a href="https://hidoable.com" style="text-decoration:none;"><img src="https://hidoable.com/email/doable-logo.png" width="113" height="28" alt="Doable" style="display:block;border:0;width:113px;height:28px;"></a></div>
+      <div style="font-size:14px;line-height:20px;"><a href="https://hidoable.com" style="color:#ad4a15;text-decoration:underline;">hidoable.com</a></div>
+    </td>
+  </tr>
+</table>
+</div>
+<button type="button" id="copy">Copy signature</button>
+<p id="status" role="status"></p>
+<script>
+  document.getElementById('copy').addEventListener('click', () => {
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById('signature'));
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    const copied = document.execCommand('copy');
+    document.getElementById('status').textContent = copied
+      ? 'Copied. Paste it into your signature box.'
+      : 'Selected. Press Ctrl+C (or Cmd+C) to copy.';
+  });
+</script>
+</body>
+</html>
