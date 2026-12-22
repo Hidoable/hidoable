@@ -55,7 +55,7 @@ The deployed demo has a working editor at `/admin`. Edits made there are saved
 to the **`demo-content`** branch, never to `main`, so client demos don't add
 commits to `main`.
 
-The full workflow, including inviting clients, handover and troubleshooting, is
+The full workflow, including accounts, handover and troubleshooting, is
 in the [TinaCMS workflow guide](../../docs/tinacms-workflow.md).
 
 | Branch | What it's for | Netlify build |
@@ -99,9 +99,10 @@ the text and keep other commits on `demo-content`, restore
 
 The same setup, in the client's own repo:
 
-1. Create a TinaCloud project linked to the client's repo. Set
+1. With the client, create a TinaCloud project in the client's own account,
+   linked to their repo. Set
    `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN` in their Netlify site.
 2. Use `@astrojs/netlify` and build with `tinacms build -c "astro build"`. A
    client's edits go to their `main` branch, since that is their live site.
-3. Invite the owner by email in TinaCloud.
+3. Have the client invite one studio owner in TinaCloud.
 4. Connect the contact form (e.g. Web3Forms) and add Playwright tests.

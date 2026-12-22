@@ -12,8 +12,8 @@ setup is quick and repeatable.
 
 | Piece | What it does | Whose account |
 | --- | --- | --- |
-| **GitHub repo** | Holds the site's code **and** its content (for the demo, `src/content/site/home.json`). Every save is a commit. | Doable's GitHub org |
-| **TinaCloud project** | Logs editors in, runs the editor's content API, and commits saves to GitHub through its GitHub app | Doable's TinaCloud account |
+| **GitHub repo** | Holds the site's code **and** its content (for the demo, `src/content/site/home.json`). Every save is a commit. | Doable's GitHub org, or the client's account after a transfer (demo: Doable's) |
+| **TinaCloud project** | Logs editors in, runs the editor's content API, and commits saves to GitHub through its GitHub app | The client's account (demo: Doable's) |
 | **Netlify site** | Builds the site from the repo and hosts it. Rebuilds on every commit to its production branch. | The client's account (demo: Doable's) |
 
 ### What happens when someone presses Save
@@ -53,7 +53,9 @@ as "not on TinaCloud" (see [Troubleshooting](#troubleshooting)).
    `/tina-island` editor route needs one). Don't run `tinacms init` on a project
    that's already set up: it can overwrite the config.
 2. **Create the TinaCloud project** at [app.tina.io](https://app.tina.io),
-   under Doable's account, linked to the repo.
+   under the client's account (the demo's is under ours), linked to the repo.
+   Do this together with the client: they sign in themselves, and whoever links
+   the repo needs GitHub access to it.
    - **Name:** the client's name, matching the repo (e.g.
      `clearwater-counseling`). Ours is `doable-therapy-demo`. The name is only
      a dashboard label, and it can be renamed safely.
@@ -90,25 +92,28 @@ The demo's production build runs `npm run build:cloud` (`tinacms build -c
 (`tinacms build --local --skip-cloud-checks`), because TinaCloud only indexes
 the production branch. Their pages render, but their editor doesn't connect.
 
-## Inviting clients and handover
+## Accounts, seats and handover
 
-**Decision: Doable owns each TinaCloud project; clients are collaborators.**
+**Decision: clients own their Netlify and TinaCloud accounts from the start.**
+Doable sets them up with the client and helps run them.
 
-- **Inviting a client:** invite them by email from the TinaCloud project, with
-  the **editing role, not admin**. They click the link and set up a login,
-  about as hard as accepting a shared Google Doc. They can edit and save, but
-  can't change settings, tokens or users, so they can't break the setup.
-- **Clients only need a TinaCloud login.** No GitHub, Netlify or other
-  technical account.
-- **Seats:** the free plan allows **2 users per project**, and that includes
-  us. The client plus one of us fits. More than 2 needs the Team plan (about
-  $24/month per project), which the client pays directly, per the contract.
-  One of us can be added temporarily for setup or care-plan edits and removed
-  afterwards.
-- **Handover on request** (contract section 6): move everything together. The
-  repo goes to the client's GitHub, the TinaCloud project is transferred or
-  recreated under their account, and the keys are updated in their Netlify
-  site. Confirm TinaCloud's current transfer steps the first time we do one.
+- **Setting up the accounts:** the client creates each account with their own
+  email and password. We never ask for, store or enter a client's password.
+- **Hosting costs:** before setup, tell the client the current Netlify price,
+  that the free plan shows a "Powered by Netlify" badge, and that every save
+  is a deploy that uses plan credits. The site pauses if the credits run out.
+- **Day to day, clients only need their TinaCloud login.** Editing doesn't
+  need GitHub or Netlify.
+- **Seats:** the free plan allows **2 users per project**: the client plus one
+  studio owner, invited by the client. More than 2 needs a paid plan, which
+  the client pays for directly.
+- **Who owns the code:** the client does, after the final payment, wherever
+  the repo is kept. The contract records whether it moves to their own GitHub
+  account.
+- **Transferring the repo:** move it to the client's GitHub account, reconnect
+  Netlify and TinaCloud to it, then test a save from start to finish. Check
+  TinaCloud's current steps for changing a project's repo first.
+- **Ending support:** the client removes our seat, and the token is rotated.
 
 ## Day-to-day editing
 
@@ -205,4 +210,4 @@ project's **Site URLs**.
   the token.
 - **Rotating a token:** create a new read-only token covering the same branches,
   update `TINA_TOKEN` in Netlify, trigger a deploy, then delete the old token.
-  Rotate it if it's ever exposed, and at handover.
+  Rotate it if it's ever exposed, and when our support ends.
