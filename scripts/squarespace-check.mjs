@@ -16,6 +16,8 @@ const PAGES_AT_ONCE = 4;
 const LINKS_AT_ONCE = 8;
 // Sites that turn away automated visitors. The link may still work for people.
 const BLOCKED_STATUSES = new Set([401, 403, 405, 429, 999]);
+// Cart and account links act on the visitor's session, so they're never opened.
+const SESSION_PATHS = /\/(cart|checkout|account|logout)(\/|$)/;
 
 const args = process.argv.slice(2);
 const includeProducts = args.includes('--products');
@@ -120,7 +122,7 @@ function collectContent() {
       url: link.href,
       raw: link.getAttribute('href').trim(),
     })),
-    forms: document.querySelectorAll('.form-block form, .sqs-block-form form, form.react-form-contents').length,
+    forms: document.querySelectorAll('form, .form-block, .sqs-block-form').length,
     stylesheets: [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.href),
   };
 }
@@ -150,6 +152,7 @@ try {
     // When a new width picks a different image file and it fails, the browser can
     // keep showing the old one, so watch the requests as well as the page.
     const failedImages = new Set();
+    const brokenImages = new Set();
     page.on('response', (response) => {
       if (response.request().resourceType() === 'image' && response.status() >= 400) failedImages.add(response.url());
     });
@@ -159,10 +162,12 @@ try {
       const response = await page.goto(url, { waitUntil: 'load', timeout: 45_000 });
       if (!response?.ok()) return fail(name, `the page returned HTTP ${response?.status()}`);
 
-      // Scroll through once so lazy images load.
+      // Scroll through once so lazy images load. The time limit is for pages
+      // that keep growing as you scroll.
       await page.evaluate(async () => {
-        for (let y = 0; y < document.body.scrollHeight; y += 600) {
-          window.scrollTo(0, y);
+        const deadline = Date.now() + 8_000;
+        for (let y = 0; y < document.body.scrollHeight && Date.now() < deadline; y += 600) {
+          window.scrollTo({ left: 0, top: y, behavior: 'instant' });
           await new Promise((done) => setTimeout(done, 60));
         }
       });
@@ -174,7 +179,7 @@ try {
         await page
           .waitForFunction(() => [...document.images].every((image) => image.complete), null, { timeout: 2_000 })
           .catch(() => {});
-        for (const image of await page.evaluate(findBrokenImages)) failedImages.add(image);
+        for (const image of await page.evaluate(findBrokenImages)) brokenImages.add(image);
         const { scrolls, culprits } = await page.evaluate(inspectLayout);
         if (scrolls > 1) {
           fail(name, `scrolls sideways by ${Math.round(scrolls)}px at ${width}px wide (${culprits.join(', ')})`);
@@ -185,10 +190,10 @@ try {
       if (content.locked) return fail(name, 'asks for a password, so its content was not checked');
       idsOn.set(url, await page.evaluate(collectIds));
       const markup = await page.content();
-      for (const image of failedImages) {
-        // Images the page's own HTML doesn't mention are usually trackers.
-        const report = markup.includes(new URL(image).pathname) ? fail : warn;
-        report(name, `image didn't load: ${image.split('?')[0]}`);
+      for (const image of new Set([...brokenImages, ...failedImages])) {
+        // A failed request the page's own HTML doesn't mention is usually a tracker.
+        const certain = brokenImages.has(image) || markup.includes(new URL(image).pathname);
+        (certain ? fail : warn)(name, `image didn't load: ${image.split('?')[0]}`);
       }
       if (content.forms) formPages.push(name);
       content.stylesheets
@@ -200,6 +205,7 @@ try {
           warn(name, 'has a link that goes nowhere ("#")');
         } else if (/^https?:/.test(href)) {
           const target = new URL(href);
+          if (SESSION_PATHS.test(target.pathname)) continue;
           const fragment = fragmentOf(target);
           target.hash = '';
           if (fragment && target.origin === origin) {
@@ -255,19 +261,18 @@ try {
   if (!customCss.size) warn('Custom CSS', 'no custom stylesheet found, so it was not checked');
 
   await inParallel(links, LINKS_AT_ONCE, async ([href, page]) => {
-    // Cart and account links act on the visitor's session, so leave them alone.
-    if (/\/(cart|checkout|account|logout)\b/.test(new URL(href).pathname)) return;
+    const external = new URL(href).origin !== origin;
     try {
       const response = await get(href);
       await response.body?.cancel();
       if (response.ok) return;
-      if (BLOCKED_STATUSES.has(response.status) && new URL(href).origin !== origin) {
+      if (BLOCKED_STATUSES.has(response.status) && external) {
         warn(page, `check by hand, the site blocks automated visits: ${href}`);
       } else {
         fail(page, `broken link (HTTP ${response.status}): ${href}`);
       }
     } catch {
-      warn(page, `link didn't respond: ${href}`);
+      (external ? warn : fail)(page, `link didn't respond: ${href}`);
     }
   });
 
