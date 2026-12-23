@@ -5,9 +5,10 @@ import SectionTrack from '../components/SectionTrack.astro';
 import AnimatedHeading from '../components/AnimatedHeading.astro';
 import ServiceList from '../components/ServiceList.astro';
 import ProcessTimeline from '../components/ProcessTimeline.astro';
+import CaseStudy from '../components/CaseStudy.astro';
 import FoundingOffer from '../components/FoundingOffer.astro';
 import PricingMenu from '../components/PricingMenu.astro';
-import { SITE, PRICING } from '../consts';
+import { SITE, PRICING, WORK } from '../consts';
 ---
 
 <Base>
@@ -60,17 +61,30 @@ import { SITE, PRICING } from '../consts';
 
   <SectionTrack toneFrom="default" toneTo="subtle" exit="left" enter="right" />
 
-  <!-- Founding offer -->
-  <section class="section section--subtle section-reveal" id="offer">
+  <!-- Work -->
+  <section class="section section--subtle section-reveal" id="work">
     <div class="container">
-      <FoundingOffer />
+      <div class="section__head">
+        <p class="eyebrow">{WORK.eyebrow}</p>
+        <AnimatedHeading text={WORK.heading} />
+      </div>
+      {WORK.projects.map((project) => <CaseStudy project={project} />)}
     </div>
   </section>
 
   <SectionTrack toneFrom="subtle" toneTo="default" exit="right" enter="left" />
 
+  <!-- Founding offer -->
+  <section class="section section-reveal" id="offer">
+    <div class="container">
+      <FoundingOffer />
+    </div>
+  </section>
+
+  <SectionTrack toneFrom="default" toneTo="subtle" exit="left" enter="right" />
+
   <!-- Pricing -->
-  <section class="section section-reveal" id="pricing">
+  <section class="section section--subtle section-reveal" id="pricing">
     <div class="container">
       <div class="section__head">
         <p class="eyebrow">{PRICING.eyebrow}</p>
@@ -81,10 +95,10 @@ import { SITE, PRICING } from '../consts';
     </div>
   </section>
 
-  <SectionTrack toneFrom="default" toneTo="subtle" exit="left" enter="right" />
+  <SectionTrack toneFrom="subtle" toneTo="default" exit="right" enter="left" />
 
   <!-- Contact -->
-  <section class="section section--subtle section-reveal" id="contact">
+  <section class="section section-reveal" id="contact">
     <div class="container">
       <div class="section__head">
         <p class="eyebrow">Contact</p>

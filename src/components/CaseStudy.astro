@@ -1,0 +1,214 @@
+---
+// One project in the Work section: a "browser window" screenshot with the
+// client's palette under it, beside the story, what we did and a link to the
+// live site.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Project } from '../consts';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+
+// Screenshots live in src/assets/work/<screenshot>.(jpg|jpeg|png|webp). Until
+// one is added, a stand-in with the project's name is shown instead.
+// Make them at least 1440px wide, so they stay sharp on 2x screens.
+const shots = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/work/*.{jpg,jpeg,png,webp}',
+  { eager: true },
+);
+const shot = Object.entries(shots).find(([path]) =>
+  new RegExp(`/${project.screenshot}\\.[a-z]+$`, 'i').test(path),
+)?.[1].default;
+
+const id = `work-${project.screenshot}`;
+---
+
+<article class="study" aria-labelledby={id}>
+  <div class="study__visual">
+    <div class="study__window">
+      <div class="study__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+      {
+        shot ? (
+          <Image
+            src={shot}
+            alt={project.screenshotAlt}
+            widths={[360, 560, 720, 1120, 1440]}
+            sizes="(min-width: 68rem) 33rem, (min-width: 48rem) 50vw, 92vw"
+            class="study__img"
+          />
+        ) : (
+          <div class="study__img study__standin" role="img" aria-label={`${project.screenshotAlt} (screenshot coming soon)`}>
+            <span aria-hidden="true">{project.name}</span>
+          </div>
+        )
+      }
+    </div>
+    {/* SVG fills, not style="" attributes, so no browser's CSP blocks the colors. */}
+    <svg
+      class="study__palette"
+      viewBox={`0 0 ${project.palette.length * 40} 24`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {project.palette.map((color, i) => (
+        <rect x={i * 40 + 1} y="1" width="32" height="22" fill={color} />
+      ))}
+    </svg>
+  </div>
+
+  <div class="study__body">
+    <header>
+      <h3 class="study__name" id={id}>{project.name}</h3>
+      <p class="study__kind">{project.kind}</p>
+    </header>
+    <p class="study__tagline">{project.tagline}</p>
+    {project.story.map((para) => <p class="study__text">{para}</p>)}
+    <ul class="study__did" aria-label="What we did">
+      {project.did.map((item) => <li class="tag">{item}</li>)}
+    </ul>
+    {
+      project.quote &&
+        (project.quote.by ? (
+          <figure class="study__quote">
+            <blockquote>{project.quote.text}</blockquote>
+            <figcaption>{project.quote.by}</figcaption>
+          </figure>
+        ) : (
+          <p class="study__quote study__quote--standin">{project.quote.text}</p>
+        ))
+    }
+    <a class="btn btn--ghost study__link" href={project.link.href} target="_blank" rel="noopener noreferrer">
+      {project.link.label}<span class="sr-only"> (opens in a new tab)</span>
+    </a>
+  </div>
+</article>
+
+<style>
+  .study {
+    display: grid;
+    gap: 2.5rem 3rem;
+    align-items: start;
+  }
+  .study + :global(.study) {
+    margin-top: clamp(3.5rem, 8vw, 6rem);
+  }
+  @media (min-width: 48rem) {
+    .study {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+  }
+
+  .study__visual,
+  .study__body {
+    min-width: 0;
+  }
+  /* Same paper stack as the team photos. */
+  .study__window {
+    margin: 0 12px 12px 0; /* room for the stack */
+    border: 1.5px solid var(--paper-line);
+    background: var(--bg);
+    box-shadow:
+      5px 5px 0 var(--surface),
+      7px 7px 0 var(--paper-line),
+      10px 10px 0 var(--paper-sheet),
+      12px 12px 0 var(--paper-line);
+  }
+  .study__bar {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1.5px solid var(--paper-line);
+  }
+  .study__bar span {
+    width: 0.6rem;
+    height: 0.6rem;
+    border: 1.5px solid var(--paper-line);
+  }
+  .study__bar span:first-child {
+    background: var(--accent);
+  }
+  .study__img {
+    display: block;
+    width: 100%;
+    height: auto; /* override the image's height attribute so the crop wins */
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: top;
+  }
+  .study__standin {
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: var(--accent-2-soft);
+    color: var(--accent-2-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    line-height: 1.15;
+    text-align: center;
+  }
+  .study__palette {
+    height: 1.5rem;
+    width: auto;
+    margin-top: 1.5rem;
+  }
+  .study__palette rect {
+    stroke: var(--paper-line);
+    stroke-width: 1.5;
+  }
+
+  .study__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .study__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    letter-spacing: -0.03em;
+  }
+  .study__kind {
+    margin-top: 0.4rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+  .study__tagline {
+    font-weight: 600;
+    font-size: 1.15rem;
+  }
+  .study__text {
+    color: var(--text-muted);
+  }
+  .study__did {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .study__quote {
+    margin: 0;
+    padding-left: 1rem;
+    border-left: 4px solid var(--accent);
+  }
+  .study__quote--standin {
+    color: var(--text-muted);
+  }
+  .study__quote blockquote {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .study__quote figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+  .study__link {
+    margin-top: 0.25rem;
+  }
+</style>

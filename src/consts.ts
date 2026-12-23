@@ -13,6 +13,7 @@ export const SITE = {
 export const NAV = [
   { href: '#services', label: 'What we do' },
   { href: '#process', label: 'How we work' },
+  { href: '#work', label: 'Our work' },
   { href: '#offer', label: 'Founding offer' },
   { href: '#pricing', label: 'Pricing' },
   { href: '/about', label: 'About' },
@@ -174,6 +175,48 @@ export const SERVICES: Service[] = [
 // Shown under the services list.
 export const SERVICES_NOTE =
   'We don’t currently build portals that handle patient or medical records.';
+
+// Client projects, shown in the Work section. `screenshot` names an image in
+// src/assets/work/ without its extension; until that file exists, a stand-in
+// is shown. `palette` is the client's own colors, shown as swatches. Get the
+// client's OK before adding a project or a `quote`. A quote without `by` is a
+// stand-in: it shows as a plain note, not as the client's words.
+export type Project = {
+  name: string;
+  kind: string;
+  tagline: string;
+  story: string[];
+  did: string[];
+  palette: string[];
+  screenshot: string;
+  screenshotAlt: string;
+  link: { href: string; label: string };
+  quote?: { text: string; by?: string };
+};
+
+export const WORK: { eyebrow: string; heading: string; projects: Project[] } = {
+  eyebrow: 'Our work',
+  heading: 'Ideas we’ve made doable',
+  projects: [
+    {
+      name: 'Vanessa Romance Counseling',
+      kind: 'Custom website · Therapy practice, New York & Delaware',
+      tagline: 'A calmer home for a counseling practice',
+      story: [
+        'Vanessa’s old WordPress site no longer felt like her. She wanted one that matched her style and set the right mood from the first click.',
+        'We designed it around the soft palette she chose: cream, sage, terracotta and warm brown. Clear dropdown menus guide visitors through 13 pages, and they can book an appointment or send a message through the client portal she already uses.',
+        'We walked through the site together twice, refining it each time, and gave her a style guide to keep everything consistent as it grows.',
+      ],
+      did: ['Custom design', '13 pages', 'Booking and messaging', 'Style guide'],
+      palette: ['#f2eeeb', '#7a7b6b', '#a97359', '#42311d'],
+      screenshot: 'vanessa-romance',
+      screenshotAlt: 'Home page of the Vanessa Romance Counseling website',
+      link: { href: 'https://vanessaromancecounseling.com/', label: 'Visit Vanessa’s site' },
+      // Stand-in: replace with Vanessa's approved words, and add `by`.
+      quote: { text: 'A few words from Vanessa, coming soon.' },
+    },
+  ],
+};
 
 // Founding clients offer: the first ten projects get 20% off. Update
 // `spotsTaken` by hand whenever a spot is claimed (signed agreement + deposit).

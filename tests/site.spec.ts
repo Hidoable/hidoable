@@ -1,8 +1,19 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { loadEnv } from 'vite';
-import { ABOUT, CONTACT, FAQ, NAV, NAV_MORE, OFFER, PRICING, SITE, TEAM } from '../src/consts';
+import {
+  ABOUT,
+  CONTACT,
+  FAQ,
+  NAV,
+  NAV_MORE,
+  OFFER,
+  PRICING,
+  SITE,
+  TEAM,
+  WORK,
+} from '../src/consts';
 import { isOfferOpen, spotsLeft } from '../src/lib/offer';
 
 const HEADLINE = "Got an idea? Let's make it doable.";
@@ -43,7 +54,7 @@ test.describe('page loads', () => {
     await expect(page.getByRole('heading', { level: 1, name: HEADLINE })).toBeAttached();
     await expect(page.getByRole('link', { name: 'Doable', exact: true })).toBeVisible();
 
-    for (const id of ['services', 'offer', 'process', 'pricing', 'contact']) {
+    for (const id of ['services', 'process', 'work', 'offer', 'pricing', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
 
@@ -675,7 +686,7 @@ test.describe('section motion and structure', () => {
     ).toBeVisible();
 
     const sectionHeadings = page.locator('section.section-reveal h2 .headline-anim--in-view');
-    await expect(sectionHeadings).toHaveCount(5);
+    await expect(sectionHeadings).toHaveCount(6);
   });
 
   test('sections are static, headings included; only the ticks animate in view', async ({ page }) => {
@@ -751,7 +762,7 @@ test.describe('section motion and structure', () => {
     await page.goto('/');
 
     const tracks = page.locator('.section-track-wrap');
-    await expect(tracks).toHaveCount(5);
+    await expect(tracks).toHaveCount(6);
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await expect(tracks.first()).toBeVisible();
@@ -763,11 +774,11 @@ test.describe('section motion and structure', () => {
   });
 
   test('tinted sections drop band borders but keep card accent bands', async ({ page }) => {
-    await page.goto('/');
-    const offer = page.locator('#offer');
-    const card = offer.locator('.card').first();
+    await page.goto('/about');
+    const section = page.locator('#team');
+    const card = section.locator('.card').first();
 
-    const sectionBorders = await offer.evaluate((el) => {
+    const sectionBorders = await section.evaluate((el) => {
       const s = getComputedStyle(el);
       return { top: s.borderTopWidth, bottom: s.borderBottomWidth };
     });
@@ -779,6 +790,125 @@ test.describe('section motion and structure', () => {
     );
     expect(bandHeight).toBeGreaterThan(5);
     expect(bandHeight).toBeLessThan(8);
+  });
+});
+
+test.describe('work section', () => {
+  test('shows each project with its story, tags and link, from the data', async ({ page }) => {
+    await page.goto('/');
+    const work = page.locator('#work');
+    await expect(work.getByRole('heading', { level: 2, name: WORK.heading })).toBeAttached();
+    await expect(work.getByRole('article')).toHaveCount(WORK.projects.length);
+
+    for (const project of WORK.projects) {
+      const study = work.getByRole('article', { name: project.name });
+      await expect(study.getByRole('heading', { level: 3, name: project.name })).toBeVisible();
+      await expect(study.getByText(project.kind)).toBeVisible();
+      await expect(study.getByText(project.tagline)).toBeVisible();
+      for (const para of project.story) await expect(study.getByText(para)).toBeVisible();
+      await expect(
+        study.getByRole('list', { name: 'What we did' }).getByRole('listitem'),
+      ).toHaveText(project.did);
+      await expect(study.locator('.study__palette rect')).toHaveCount(project.palette.length);
+      // Only words with a name on them are marked up as a quote; a stand-in isn't.
+      await expect(study.locator('blockquote')).toHaveCount(project.quote?.by ? 1 : 0);
+      if (project.quote) await expect(study.getByText(project.quote.text)).toBeVisible();
+
+      const link = study.getByRole('link', { name: project.link.label });
+      await expect(link).toHaveAttribute('href', project.link.href);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noopener/);
+      await expect(link).toHaveAccessibleName(/opens in a new tab/);
+    }
+  });
+
+  // Checks the real screenshot once it's in src/assets/work/, and the stand-in until then.
+  for (const project of WORK.projects) {
+    const dir = 'src/assets/work';
+    const hasShot =
+      existsSync(dir) &&
+      readdirSync(dir).some((file) =>
+        new RegExp(`^${project.screenshot}\\.(jpe?g|png|webp)$`, 'i').test(file),
+      );
+
+    test(`${project.name} shows ${hasShot ? 'its screenshot, sized for the screen' : 'a labelled stand-in'}`, async ({
+      browser,
+    }) => {
+      for (const { width, scale } of [
+        { width: 1280, scale: 1 },
+        { width: 375, scale: 2 },
+        { width: 740, scale: 2 }, // close to the widest single-column layout
+      ]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          deviceScaleFactor: scale,
+        });
+        const page = await context.newPage();
+        await page.goto('/');
+        const study = page.getByRole('article', { name: project.name });
+
+        if (!hasShot) {
+          const name = `${project.screenshotAlt} (screenshot coming soon)`;
+          await expect(study.getByRole('img', { name })).toBeVisible();
+          await expect(study.locator('img')).toHaveCount(0);
+        } else {
+          const img = study.getByRole('img', { name: project.screenshotAlt, exact: true });
+          await img.scrollIntoViewIfNeeded();
+          await expect
+            .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+            .toBe(true);
+          const { picked, shown } = await img.evaluate((el: HTMLImageElement) => {
+            const source = el.srcset
+              .split(', ')
+              .map((entry) => entry.trim().split(' '))
+              .find(([src]) => new URL(src, location.href).href === el.currentSrc);
+            return { picked: parseInt(source?.[1] ?? '0'), shown: el.getBoundingClientRect().width };
+          });
+          // Sharp enough for the screen, without downloading far more than it needs.
+          expect(picked, `image width at ${width}px`).toBeGreaterThanOrEqual(shown * scale);
+          expect(picked, `image width at ${width}px`).toBeLessThan(shown * scale * 1.5);
+        }
+        await context.close();
+      }
+    });
+  }
+
+  test('sits between the process and the offer, on alternating backgrounds', async ({ page }) => {
+    await page.goto('/');
+    const sections = await page
+      .locator('main > section[id]')
+      .evaluateAll((els) =>
+        els.map((el) => ({ id: el.id, tinted: el.classList.contains('section--subtle') })),
+      );
+    expect(sections).toEqual([
+      { id: 'services', tinted: true },
+      { id: 'process', tinted: false },
+      { id: 'work', tinted: true },
+      { id: 'offer', tinted: false },
+      { id: 'pricing', tinted: true },
+      { id: 'contact', tinted: false },
+    ]);
+  });
+
+  test('puts the screenshot beside the story on desktop and above it on a phone', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const study = page.locator('#work .study').first();
+    const boxes = async () => ({
+      visual: (await study.locator('.study__visual').boundingBox())!,
+      body: (await study.locator('.study__body').boundingBox())!,
+    });
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    let { visual, body } = await boxes();
+    expect(visual.x + visual.width).toBeLessThanOrEqual(body.x);
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    ({ visual, body } = await boxes());
+    expect(visual.y + visual.height).toBeLessThanOrEqual(body.y);
+    expect(visual.x + visual.width).toBeLessThanOrEqual(375);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 });
 
@@ -1358,7 +1488,7 @@ test.describe('layout and design', () => {
     await page.evaluate(() => document.fonts.ready);
     const links = page.locator('#main-nav > ul > li > a, #more-toggle');
     const menuButton = page.getByRole('button', { name: 'Menu' });
-    for (const width of [375, 667, 768, 896, 897, 1024, 1280]) {
+    for (const width of [375, 667, 768, 992, 993, 1024, 1280]) {
       await page.setViewportSize({ width, height: 700 });
       const layout = await page.evaluate(() => {
         const inner = document.querySelector('.header__inner')!;
@@ -1374,8 +1504,8 @@ test.describe('layout and design', () => {
       });
       expect(layout.overflow, `header overflow at ${width}px`).toBeLessThanOrEqual(0);
       expect(layout.docWidth, `page width at ${width}px`).toBeLessThanOrEqual(width);
-      if (width > 896) {
-        // Full nav on one line from 897px up (no "What we / do" wrapping), no menu button.
+      if (width > 992) {
+        // Full nav on one line from 993px up (no "What we / do" wrapping), no menu button.
         await expect(menuButton, `menu button at ${width}px`).toBeHidden();
         for (const link of await links.all()) await expect(link).toBeVisible();
         expect(layout.tallest, `link height at ${width}px`).toBeLessThan(30);
@@ -1390,8 +1520,9 @@ test.describe('layout and design', () => {
   test('sections have no illustrations, only small icons', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
+    // The client's color swatches in the Work section aren't an illustration.
     const widths = await page
-      .locator('main section svg')
+      .locator('main section svg:not(.study__palette)')
       .evaluateAll((svgs) => svgs.map((svg) => svg.getBoundingClientRect().width));
     expect(widths.length).toBeGreaterThan(0); // the heading ticks
     expect(Math.max(...widths)).toBeLessThan(100);
