@@ -1,9 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ContactForm from '../components/ContactForm.astro';
-import PaperPlane from '../components/illustrations/PaperPlane.astro';
 import SketchToScreen from '../components/illustrations/SketchToScreen.astro';
-import Envelope from '../components/illustrations/Envelope.astro';
 import SectionTrack from '../components/SectionTrack.astro';
 import AnimatedHeading from '../components/AnimatedHeading.astro';
 import ServiceList from '../components/ServiceList.astro';
@@ -40,12 +38,9 @@ import { SITE, PRICING } from '../consts';
   <!-- Services -->
   <section class="section section--subtle section-reveal" id="services">
     <div class="container">
-      <div class="section__intro">
-        <div class="section__head">
-          <p class="eyebrow">What we do</p>
-          <AnimatedHeading text="What we can build for you" />
-        </div>
-        <PaperPlane />
+      <div class="section__head">
+        <p class="eyebrow">What we do</p>
+        <AnimatedHeading text="What we can build for you" />
       </div>
       <ServiceList />
     </div>
@@ -95,18 +90,14 @@ import { SITE, PRICING } from '../consts';
   <!-- Contact -->
   <section class="section section--subtle section-reveal" id="contact">
     <div class="container">
-      {/* Envelope on the left; heading and form stacked on the right (desktop). */}
-      <div class="contact-layout">
-        <div class="section__head">
-          <p class="eyebrow">Contact</p>
-          <AnimatedHeading text="Tell us about your project" />
-          <p>
-            Or email us directly at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
-          </p>
-        </div>
-        <Envelope />
-        <ContactForm />
+      <div class="section__head">
+        <p class="eyebrow">Contact</p>
+        <AnimatedHeading text="Tell us about your project" />
+        <p>
+          Or email us directly at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+        </p>
       </div>
+      <ContactForm />
     </div>
   </section>
 </Base>
