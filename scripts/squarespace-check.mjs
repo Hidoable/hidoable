@@ -61,9 +61,10 @@ async function pagesToCheck(origin) {
 function inspectLayout() {
   const width = document.documentElement.clientWidth;
   // Try to scroll, because scrollWidth also counts content the page clips.
-  window.scrollTo(10_000, 0);
+  // Instant, because a site's smooth scrolling would still be at 0 when read.
+  window.scrollTo({ left: 10_000, top: 0, behavior: 'instant' });
   const scrolls = Math.max(window.scrollX, document.body.scrollLeft);
-  window.scrollTo(0, 0);
+  window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
   const culprits = [];
   if (scrolls > 1) {
     for (const element of document.body.querySelectorAll('*')) {
@@ -77,19 +78,48 @@ function inspectLayout() {
   return { scrolls, culprits: culprits.slice(-3) };
 }
 
-/** Runs in the page: links, images and forms. */
+/** Runs in the page: images that finished loading but can't be shown. */
+function findBrokenImages() {
+  return [...document.images]
+    .filter((image) => image.currentSrc && image.complete && !image.naturalWidth)
+    .map((image) => image.currentSrc);
+}
+
+/** Runs in the page: everything a #fragment link can point to. */
+function collectIds() {
+  return [...document.querySelectorAll('[id], a[name]')].flatMap((element) =>
+    [element.id, element.getAttribute('name')].filter(Boolean),
+  );
+}
+
+/** Runs in the page: how many rules the browser finds in a stylesheet. */
+function countCssRules(css) {
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.append(style);
+  return style.sheet.cssRules.length;
+}
+
+/** The id a link jumps to, or '' if it doesn't need one. */
+function fragmentOf(url) {
+  const raw = url.hash.slice(1);
+  // "#top" always works, and ":~:" links point to text instead of an id.
+  if (!raw || raw.toLowerCase() === 'top' || raw.includes(':~:')) return '';
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+/** Runs in the page: links, forms and stylesheets. */
 function collectContent() {
   return {
-    title: document.title,
     locked: Boolean(document.querySelector('.password-page, input[type="password"]')),
     links: [...document.querySelectorAll('a[href]')].map((link) => ({
       url: link.href,
       raw: link.getAttribute('href').trim(),
     })),
-    ids: [...document.querySelectorAll('[id], a[name]')].map((element) => element.id || element.name),
-    brokenImages: [...document.images]
-      .filter((image) => image.currentSrc && image.complete && !image.naturalWidth)
-      .map((image) => image.currentSrc.split('?')[0]),
     forms: document.querySelectorAll('.form-block form, .sqs-block-form form, form.react-form-contents').length,
     stylesheets: [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.href),
   };
@@ -109,12 +139,20 @@ try {
   );
 
   const links = new Map(); // address -> first page it was found on
+  const jumps = new Map(); // address -> links to a place on that page
+  const idsOn = new Map(); // address -> ids on that page
   const customCss = new Set();
   const formPages = [];
 
   await inParallel(pages, PAGES_AT_ONCE, async (url) => {
     const name = new URL(url).pathname;
     const page = await context.newPage();
+    // When a new width picks a different image file and it fails, the browser can
+    // keep showing the old one, so watch the requests as well as the page.
+    const failedImages = new Set();
+    page.on('response', (response) => {
+      if (response.request().resourceType() === 'image' && response.status() >= 400) failedImages.add(response.url());
+    });
     page.on('pageerror', (error) => warn(name, `script error: ${error.message.split('\n')[0]}`));
     try {
       await page.setViewportSize({ width: WIDTHS[0], height: 800 });
@@ -133,6 +171,10 @@ try {
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 800 });
         await page.waitForTimeout(250);
+        await page
+          .waitForFunction(() => [...document.images].every((image) => image.complete), null, { timeout: 2_000 })
+          .catch(() => {});
+        for (const image of await page.evaluate(findBrokenImages)) failedImages.add(image);
         const { scrolls, culprits } = await page.evaluate(inspectLayout);
         if (scrolls > 1) {
           fail(name, `scrolls sideways by ${Math.round(scrolls)}px at ${width}px wide (${culprits.join(', ')})`);
@@ -141,7 +183,13 @@ try {
 
       const content = await page.evaluate(collectContent);
       if (content.locked) return fail(name, 'asks for a password, so its content was not checked');
-      content.brokenImages.forEach((image) => fail(name, `image didn't load: ${image}`));
+      idsOn.set(url, await page.evaluate(collectIds));
+      const markup = await page.content();
+      for (const image of failedImages) {
+        // Images the page's own HTML doesn't mention are usually trackers.
+        const report = markup.includes(new URL(image).pathname) ? fail : warn;
+        report(name, `image didn't load: ${image.split('?')[0]}`);
+      }
       if (content.forms) formPages.push(name);
       content.stylesheets
         .filter((href) => /custom-css|custom\.css/.test(href) && !href.includes('/universal/'))
@@ -152,11 +200,11 @@ try {
           warn(name, 'has a link that goes nowhere ("#")');
         } else if (/^https?:/.test(href)) {
           const target = new URL(href);
-          const samePage = target.origin === origin && target.pathname === name;
-          if (samePage && target.hash && !content.ids.includes(decodeURIComponent(target.hash.slice(1)))) {
-            fail(name, `link to ${target.hash}, which isn't on the page`);
-          }
+          const fragment = fragmentOf(target);
           target.hash = '';
+          if (fragment && target.origin === origin) {
+            jumps.set(target.href, [...(jumps.get(target.href) ?? []), { from: name, fragment }]);
+          }
           if (!links.has(target.href)) links.set(target.href, name);
         }
       }
@@ -167,13 +215,40 @@ try {
     }
   });
 
+  // Check that jump links have somewhere to land, opening any page not seen yet.
+  await inParallel(jumps, PAGES_AT_ONCE, async ([href, found]) => {
+    if (!idsOn.has(href)) {
+      const page = await context.newPage();
+      try {
+        const response = await page.goto(href, { waitUntil: 'load', timeout: 45_000 });
+        const { locked } = await page.evaluate(collectContent);
+        // Broken pages are reported with the links; locked ones can't be checked.
+        if (!response?.ok() || locked || new URL(page.url()).origin !== origin) return;
+        idsOn.set(href, await page.evaluate(collectIds));
+      } catch {
+        return found.forEach(({ from, fragment }) => warn(from, `couldn't check the link to ${href}#${fragment}`));
+      } finally {
+        await page.close();
+      }
+    }
+    for (const { from, fragment } of found) {
+      if (!idsOn.get(href).includes(fragment)) {
+        fail(from, `link to #${fragment}, which isn't on ${new URL(href).pathname}`);
+      }
+    }
+  });
+
   // When custom CSS doesn't compile, Squarespace serves the error text as the
-  // stylesheet and every custom style on the site disappears.
+  // stylesheet and every custom style on the site disappears. The text looks
+  // like "INVALID_OPERATION2: Operation * cannot be applied to ...", which no
+  // valid stylesheet starts with, and the browser finds no rules in it.
+  const cssPage = await context.newPage();
   for (const href of customCss) {
     const response = await get(href);
     const css = (await response.text()).trim();
     if (!response.ok) fail('Custom CSS', `returned HTTP ${response.status}`);
-    else if (!css.includes('{') || /^\W*(\w*error\b|INVALID_)/i.test(css)) {
+    else if (!css.replace(/\/\*[\s\S]*?\*\//g, '').trim()) warn('Custom CSS', 'has no styles in it');
+    else if (/^\w+:\s/.test(css) || !(await cssPage.evaluate(countCssRules, css))) {
       fail('Custom CSS', `didn't compile: ${css.slice(0, 120)}`);
     }
   }
@@ -186,7 +261,7 @@ try {
       const response = await get(href);
       await response.body?.cancel();
       if (response.ok) return;
-      if (BLOCKED_STATUSES.has(response.status) && !href.startsWith(origin)) {
+      if (BLOCKED_STATUSES.has(response.status) && new URL(href).origin !== origin) {
         warn(page, `check by hand, the site blocks automated visits: ${href}`);
       } else {
         fail(page, `broken link (HTTP ${response.status}): ${href}`);
