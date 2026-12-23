@@ -153,7 +153,7 @@ const inMore = NAV_MORE.items.some((item) => item.href === path);
   .more__toggle[aria-expanded='true'] svg {
     transform: rotate(180deg);
   }
-  @media (min-width: 56.01rem) {
+  @media (min-width: 62.01rem) {
     .header[data-menu] .more__toggle {
       display: inline-flex;
     }
@@ -217,9 +217,9 @@ const inMore = NAV_MORE.items.some((item) => item.href === path);
     transform: translateY(-5px) rotate(-45deg);
   }
 
-  /* The full nav needs about 52rem on one line (brand, six links, More, toggle),
-     so collapse below 56rem to leave headroom. Labels never wrap mid-link. */
-  @media (max-width: 56rem) {
+  /* The full nav needs about 58rem on one line (brand, seven links, More, toggle),
+     so collapse below 62rem to leave headroom. Labels never wrap mid-link. */
+  @media (max-width: 62rem) {
     /* Without JavaScript the links wrap onto more rows so they all stay
        reachable. The taller header doesn't stick, or it would cover the
        headings that in-page links jump to. */
@@ -326,7 +326,7 @@ const inMore = NAV_MORE.items.some((item) => item.href === path);
   const nav = document.getElementById('main-nav');
 
   if (header && button && nav) {
-    const mobile = window.matchMedia('(max-width: 56rem)');
+    const mobile = window.matchMedia('(max-width: 62rem)');
 
     const setOpen = (open: boolean) => {
       header.dataset.menu = open ? 'open' : 'closed';
