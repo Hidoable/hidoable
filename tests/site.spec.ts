@@ -617,7 +617,7 @@ test.describe('hero animation', () => {
     await page.goto('/');
 
     const names = await motionAnimationNames(page);
-    for (const name of ['headline-rise', 'headline-swipe', 'headline-pop', 'headline-draw', 'content-fade']) {
+    for (const name of ['headline-rise', 'headline-pop', 'headline-draw', 'content-fade']) {
       expect(names).toContain(name);
     }
 
@@ -627,7 +627,6 @@ test.describe('hero animation', () => {
       const css = (sel: string) => getComputedStyle(document.querySelector(sel)!);
       return {
         words: [...document.querySelectorAll('.hero .w')].map((w) => getComputedStyle(w).opacity),
-        highlight: css('.hero .hl').backgroundSize,
         tick: css('.hero .headline-anim__tick').opacity,
         tickStroke: css('.hero .headline-anim__tick path').strokeDashoffset,
         lead: css('.hero__lead').opacity,
@@ -636,7 +635,6 @@ test.describe('hero animation', () => {
     });
     expect(end.words.length).toBeGreaterThan(0);
     expect(end.words.every((o) => o === '1')).toBe(true);
-    expect(end.highlight).toBe('100% 38%');
     expect(end.tick).toBe('1');
     expect(end.tickStroke).toBe('0px');
     expect(end.lead).toBe('1');
@@ -680,7 +678,7 @@ test.describe('section motion and structure', () => {
     await expect(sectionHeadings).toHaveCount(5);
   });
 
-  test('section content is static; only the headings animate in view', async ({ page }) => {
+  test('sections are static, headings included; only the ticks animate in view', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
@@ -689,7 +687,6 @@ test.describe('section motion and structure', () => {
       '#services .eyebrow',
       '#services .svc',
       '#services .services__note',
-      '#services .illo',
       '#process .step',
       '#offer .offer__text',
       '#offer .punch',
@@ -714,25 +711,40 @@ test.describe('section motion and structure', () => {
       );
     const visible = (sel: string) => ({ sel, opacity: '1', transform: 'none', animations: 0 });
 
-    // Before scrolling: content is already fully shown, while the heading is
-    // still waiting for its turn.
+    // Before scrolling: content and heading text are already fully shown,
+    // while the tick is still waiting for its turn.
     const services = page.locator('#services');
+    const tick = services.locator('h2 .headline-anim__tick');
     await expect(services).not.toHaveClass(/section-reveal--play/);
     expect(await contentState()).toEqual(content.map(visible));
-    await expect(services.locator('h2 .w').first()).toHaveCSS('opacity', '0');
+    await expect(services.locator('h2 .w').first()).toHaveCSS('opacity', '1');
+    await expect(tick).toHaveCSS('opacity', '0');
 
-    // In view: the heading plays, the content still doesn't move.
+    // In view: only the tick plays.
     await services.scrollIntoViewIfNeeded();
     await expect(services).toHaveClass(/section-reveal--play/);
     const names = await services.evaluate((el) =>
       el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName),
     );
-    expect(names).toContain('headline-rise');
-    expect(names).not.toContain('content-fade');
+    expect(names.sort()).toEqual(['headline-draw', 'headline-pop']);
 
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
-    await expect(services.locator('h2 .w').first()).toHaveCSS('opacity', '1');
+    await expect(tick).toHaveCSS('opacity', '1');
+    await expect(tick.locator('path')).toHaveCSS('stroke-dashoffset', '0px');
     expect(await contentState()).toEqual(content.map(visible));
+  });
+
+  test('headings have a tick but no highlighter underline', async ({ page }) => {
+    for (const path of ['/', '/about', '/faq']) {
+      await page.goto(path);
+      const headings = page.locator('.headline-anim');
+      expect(await headings.count(), path).toBeGreaterThan(0);
+      await expect(page.locator('.headline-anim__tick')).toHaveCount(await headings.count());
+      const backgrounds = await headings
+        .locator('.w')
+        .evaluateAll((words) => words.map((w) => getComputedStyle(w).backgroundImage));
+      expect(backgrounds.every((b) => b === 'none'), path).toBe(true);
+    }
   });
 
   test('section tracks show on desktop and hide on mobile', async ({ page }) => {
@@ -1375,19 +1387,14 @@ test.describe('layout and design', () => {
     }
   });
 
-  test('section illustrations render, are decorative, and fit on a phone', async ({ page }) => {
-    for (const width of [1280, 375]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto('/');
-      for (const id of ['services', 'offer', 'process', 'contact']) {
-        const illo = page.locator(`#${id} svg.illo`);
-        await expect(illo, `illustration in #${id} at ${width}px`).toBeVisible();
-        await expect(illo).toHaveAttribute('aria-hidden', 'true');
-        const box = await illo.boundingBox();
-        expect(box!.width).toBeGreaterThan(150);
-        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
-      }
-    }
+  test('sections have no illustrations, only small icons', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+    const widths = await page
+      .locator('main section svg')
+      .evaluateAll((svgs) => svgs.map((svg) => svg.getBoundingClientRect().width));
+    expect(widths.length).toBeGreaterThan(0); // the heading ticks
+    expect(Math.max(...widths)).toBeLessThan(100);
   });
 
   test('no horizontal scroll on a phone, and the check stays beside "doable."', async ({ page }) => {
@@ -1397,7 +1404,7 @@ test.describe('layout and design', () => {
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
       tickTop: document.querySelector('.hero .headline-anim__tick')!.getBoundingClientRect().top,
-      wordTop: document.querySelector('.hero .hl')!.getBoundingClientRect().top,
+      wordTop: document.querySelector('.hero .nowrap .w')!.getBoundingClientRect().top,
     }));
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
     expect(Math.abs(layout.tickTop - layout.wordTop)).toBeLessThan(30);

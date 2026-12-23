@@ -1,9 +1,10 @@
 ---
-/** Word-rise headline with highlighter + tick on the last word (matches the hero). */
+/** Headline with a tick after the last word that draws itself in. */
 interface Props {
   text: string;
   level?: 1 | 2;
-  /** `instant` on load (hero); `in-view` when scrolled into view (section titles). */
+  /** `instant`: words rise, then the tick, on load (page titles).
+      `in-view`: still text; only the tick plays, when scrolled into view. */
   reveal?: 'instant' | 'in-view';
   class?: string;
 }
@@ -34,7 +35,7 @@ const Tag = level === 1 ? 'h1' : 'h2';
     </>
   ))}
     <span class="nowrap">
-      <span class="w hl" style={`--i: ${lastIndex}`}>{lastWord}</span>
+      <span class="w" style={`--i: ${lastIndex}`}>{lastWord}</span>
       <svg class="headline-anim__tick" viewBox="0 0 24 24" focusable="false">
         <path d="M4 12.5l5 5L20 6"></path>
       </svg>

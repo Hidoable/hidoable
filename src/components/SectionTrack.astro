@@ -18,7 +18,7 @@ const x = (side: 'left' | 'right') => (side === 'left' ? 14 : 86);
 const exitX = x(exit);
 const enterX = x(enter);
 
-/* Smooth step between exit and enter, mirroring intro illustration zig-zag. */
+/* Smooth step between exit and enter. */
 const desktopPath = `M ${exitX} 1 C ${exitX} 9, ${enterX} 9, ${enterX} 23`;
 ---
 

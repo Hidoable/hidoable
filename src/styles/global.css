@@ -126,14 +126,15 @@ a:not([class]):hover {
   color: var(--accent-ink);
 }
 
-/* Highlighter swipe behind a word, e.g. the hero's "doable." */
-/* Drawn as a sized background so it can be animated left to right (see the hero). */
+/* Highlighter swipe behind a word, e.g. the offer's discount or a team role. */
 .hl {
   background: linear-gradient(var(--sun), var(--sun)) left bottom / 100% 38% no-repeat;
   padding-inline: 0.05em;
 }
 
-/* ---------- Headline word animation (hero + section titles) ---------- */
+/* ---------- Headline animation ----------
+   Page titles: words rise on load, then the tick draws in.
+   Section titles: the text is still; only the tick plays on scroll. */
 .nowrap {
   white-space: nowrap;
 }
@@ -164,11 +165,6 @@ a:not([class]):hover {
     transform: none;
   }
 }
-@keyframes headline-swipe {
-  to {
-    background-size: 100% 38%;
-  }
-}
 @keyframes headline-pop {
   to {
     opacity: 1;
@@ -188,13 +184,6 @@ a:not([class]):hover {
     animation: headline-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     animation-delay: calc(var(--i) * 70ms);
   }
-  .headline-anim--instant .hl {
-    background-size: 0% 38%;
-    animation:
-      headline-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
-      headline-swipe 0.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-    animation-delay: calc(var(--i) * 70ms), calc(var(--last-i) * 70ms + 340ms);
-  }
   .headline-anim--instant .headline-anim__tick {
     opacity: 0;
     transform: scale(0.6);
@@ -211,19 +200,6 @@ a:not([class]):hover {
   html.js-enabled
     .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
     .headline-anim--in-view
-    .w {
-    opacity: 0;
-    transform: translateY(0.4em);
-  }
-  html.js-enabled
-    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
-    .headline-anim--in-view
-    .hl {
-    background-size: 0% 38%;
-  }
-  html.js-enabled
-    .section-reveal:not(.section-reveal--play):not(.section-reveal--instant)
-    .headline-anim--in-view
     .headline-anim__tick {
     opacity: 0;
     transform: scale(0.6);
@@ -237,35 +213,22 @@ a:not([class]):hover {
     stroke-dashoffset: 30;
   }
 
-  .section-reveal--play .headline-anim--in-view .w {
-    opacity: 0;
-    transform: translateY(0.4em);
-    animation: headline-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-    animation-delay: calc(var(--i) * 70ms);
-  }
-  .section-reveal--play .headline-anim--in-view .hl {
-    background-size: 0% 38%;
-    animation:
-      headline-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
-      headline-swipe 0.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-    animation-delay: calc(var(--i) * 70ms), calc(var(--last-i) * 70ms + 340ms);
-  }
   .section-reveal--play .headline-anim--in-view .headline-anim__tick {
     opacity: 0;
     transform: scale(0.6);
     animation: headline-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
-    animation-delay: calc(var(--last-i) * 70ms + 730ms);
+    animation-delay: 0.2s;
   }
   .section-reveal--play .headline-anim--in-view .headline-anim__tick path {
     stroke-dasharray: 30;
     stroke-dashoffset: 30;
     animation: headline-draw 0.4s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-    animation-delay: calc(var(--last-i) * 70ms + 780ms);
+    animation-delay: 0.25s;
   }
 }
 
 /* Hero eyebrow, lead and CTAs: soft rise after the headline. Content in the
-   other sections is static; only their headings animate. */
+   other sections is static; only their headings' ticks animate. */
 @keyframes content-fade {
   from {
     opacity: 0;
@@ -380,161 +343,6 @@ svg {
 .section__head p:not(.eyebrow) {
   color: var(--text-muted);
   margin-top: 0.75rem;
-}
-
-/* Section intro with an illustration: heading on the left, art on the right
-   (desktop); art below the heading on narrow screens. Add
-   .section__intro--flip to swap sides on desktop, so sections zig-zag down
-   the page: the art moves left and the heading block moves to the right edge
-   with right-aligned text, a mirror image of the default. (CSS Grid; phones
-   stay a single left-aligned column.) */
-.section__intro {
-  display: grid;
-  gap: 1.5rem 2.5rem;
-  align-items: end;
-  margin-bottom: 2.5rem;
-}
-.section__intro .section__head {
-  margin-bottom: 0;
-}
-@media (min-width: 48rem) {
-  .section__intro {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-  }
-  .section__intro--flip {
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-  }
-  .section__intro--flip .illo {
-    order: -1;
-  }
-  .section__intro--flip .section__head {
-    justify-self: end;
-    text-align: right;
-  }
-}
-
-/* Contact keeps the zig-zag (art on the left) but stacks the heading and the
-   form together in the right column, both left-aligned, so the text sits
-   directly above the form. Phones: heading, envelope, form. */
-.contact-layout {
-  display: grid;
-  gap: 1.5rem 2.5rem;
-  grid-template-areas:
-    'head'
-    'art'
-    'form';
-}
-.contact-layout > .section__head {
-  grid-area: head;
-  margin-bottom: 0;
-}
-.contact-layout > .illo {
-  grid-area: art;
-}
-.contact-layout > form {
-  grid-area: form;
-}
-@media (min-width: 48rem) {
-  .contact-layout {
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-    grid-template-areas:
-      'art head'
-      'art form';
-    align-items: start;
-  }
-  .contact-layout > .illo {
-    align-self: center;
-  }
-}
-
-/* ---------- Illustrations ----------
-   Inline SVGs drawn in the "paper" style; every color is a theme token so
-   they follow light/dark mode. */
-.illo {
-  display: block;
-  width: 100%;
-  max-width: 20rem;
-  height: auto;
-  overflow: visible;
-}
-.illo-line,
-.illo-line-thin {
-  stroke: var(--paper-line);
-  stroke-width: 2.5;
-  stroke-linejoin: miter;
-}
-.illo-line-thin {
-  stroke-width: 1.5;
-}
-.illo-paper {
-  fill: var(--bg);
-}
-.illo-shade {
-  fill: var(--bg-subtle);
-}
-.illo-sheet,
-.illo-sun {
-  fill: var(--paper-sheet);
-}
-.illo-accent {
-  fill: var(--accent);
-}
-.illo-blush {
-  fill: var(--accent-2-soft);
-}
-.illo-coral {
-  fill: var(--accent-2);
-}
-.illo-ink {
-  fill: var(--paper-line);
-}
-.illo-muted {
-  fill: var(--border);
-}
-.illo-tape {
-  fill: var(--paper-sheet);
-  opacity: 0.85;
-}
-.illo-stroke,
-.illo-stroke-ink,
-.illo-stroke-accent,
-.illo-stroke-coral,
-.illo-ray,
-.illo-trail,
-.illo-sketch {
-  fill: none;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-.illo-stroke {
-  stroke: var(--paper-line);
-  stroke-width: 2;
-}
-.illo-stroke-ink {
-  stroke: var(--accent-contrast);
-  stroke-width: 4;
-}
-.illo-stroke-accent {
-  stroke: var(--accent);
-  stroke-width: 5;
-}
-.illo-stroke-coral {
-  stroke: var(--accent-2);
-  stroke-width: 3;
-}
-.illo-ray {
-  stroke: var(--accent-ink);
-  stroke-width: 3;
-}
-.illo-trail {
-  stroke: var(--text-muted);
-  stroke-width: 2;
-  stroke-dasharray: 4 6;
-}
-.illo-sketch {
-  stroke: var(--text-muted);
-  stroke-width: 2;
-  stroke-dasharray: 5 4;
 }
 
 .eyebrow {
