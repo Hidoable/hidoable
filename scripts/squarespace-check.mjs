@@ -45,7 +45,13 @@ async function inParallel(items, limit, work) {
 const get = (url) => fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20_000) });
 
 async function pagesToCheck(origin) {
-  if (paths.length) return paths.map((path) => new URL(path, origin).href);
+  if (paths.length) {
+    return paths.map((path) => {
+      const url = new URL(path, origin);
+      if (url.origin !== origin) throw new Error(`"${path}" isn't a page on ${origin}.`);
+      return url.href;
+    });
+  }
   const response = await get(`${origin}/sitemap.xml`);
   if (!response.ok) throw new Error(`No sitemap (HTTP ${response.status}). Is the site public?`);
   const locations = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) =>
@@ -135,7 +141,9 @@ try {
   const { origin } = new URL(home.url);
   const pages = await pagesToCheck(origin);
   browser = await chromium.launch();
-  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  // The filter below already covers service workers. Blocking them is a backup, in
+  // case a Playwright update changes that.
+  const context = await browser.newContext({ reducedMotion: 'reduce', serviceWorkers: 'block' });
   await context.route('**/*', (route) =>
     ['GET', 'HEAD'].includes(route.request().method()) ? route.continue() : route.abort(),
   );
@@ -161,6 +169,9 @@ try {
       await page.setViewportSize({ width: WIDTHS[0], height: 800 });
       const response = await page.goto(url, { waitUntil: 'load', timeout: 45_000 });
       if (!response?.ok()) return fail(name, `the page returned HTTP ${response?.status()}`);
+      if (new URL(page.url()).origin !== origin) {
+        return warn(name, `goes to another site, so it was not checked: ${page.url()}`);
+      }
 
       // Scroll through once so lazy images load. The time limit is for pages
       // that keep growing as you scroll.
