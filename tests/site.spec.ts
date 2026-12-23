@@ -687,7 +687,6 @@ test.describe('section motion and structure', () => {
       '#services .eyebrow',
       '#services .svc',
       '#services .services__note',
-      '#process .illo',
       '#process .step',
       '#offer .offer__text',
       '#offer .punch',
@@ -1388,22 +1387,14 @@ test.describe('layout and design', () => {
     }
   });
 
-  test('section illustrations render, are decorative, and fit on a phone', async ({ page }) => {
-    for (const width of [1280, 375]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto('/');
-      for (const id of ['offer', 'process']) {
-        const illo = page.locator(`#${id} svg.illo`);
-        await expect(illo, `illustration in #${id} at ${width}px`).toBeVisible();
-        await expect(illo).toHaveAttribute('aria-hidden', 'true');
-        const box = await illo.boundingBox();
-        expect(box!.width).toBeGreaterThan(150);
-        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
-      }
-      for (const id of ['services', 'contact']) {
-        await expect(page.locator(`#${id} svg.illo`)).toHaveCount(0);
-      }
-    }
+  test('sections have no illustrations, only small icons', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+    const widths = await page
+      .locator('main section svg')
+      .evaluateAll((svgs) => svgs.map((svg) => svg.getBoundingClientRect().width));
+    expect(widths.length).toBeGreaterThan(0); // the heading ticks
+    expect(Math.max(...widths)).toBeLessThan(100);
   });
 
   test('no horizontal scroll on a phone, and the check stays beside "doable."', async ({ page }) => {

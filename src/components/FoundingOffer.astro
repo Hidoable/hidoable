@@ -5,7 +5,6 @@
 // That is decided at build time, and again in the browser so a stale deploy
 // swaps itself to the thank-you state after the end date.
 import AnimatedHeading from './AnimatedHeading.astro';
-import Pinboard from './illustrations/Pinboard.astro';
 import { OFFER } from '../consts';
 import { isOfferOpen, spotsLeft } from '../lib/offer';
 
@@ -21,23 +20,20 @@ const spots = Array.from({ length: OFFER.spotsTotal }, (_, i) => i < OFFER.spots
   data-spots-total={OFFER.spotsTotal}
   data-spots-taken={OFFER.spotsTaken}
 >
-  <div class="section__intro">
-    <div class="section__head" data-offer-head>
-      {
-        open ? (
-          <>
-            <p class="eyebrow">{OFFER.eyebrow}</p>
-            <AnimatedHeading text={OFFER.heading} />
-          </>
-        ) : (
-          <>
-            <p class="eyebrow">{OFFER.eyebrow}</p>
-            <AnimatedHeading text={OFFER.closed.heading} />
-          </>
-        )
-      }
-    </div>
-    <Pinboard />
+  <div class="section__head" data-offer-head>
+    {
+      open ? (
+        <>
+          <p class="eyebrow">{OFFER.eyebrow}</p>
+          <AnimatedHeading text={OFFER.heading} />
+        </>
+      ) : (
+        <>
+          <p class="eyebrow">{OFFER.eyebrow}</p>
+          <AnimatedHeading text={OFFER.closed.heading} />
+        </>
+      )
+    }
   </div>
 
   {

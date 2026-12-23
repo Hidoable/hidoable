@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import ContactForm from '../components/ContactForm.astro';
-import SketchToScreen from '../components/illustrations/SketchToScreen.astro';
 import SectionTrack from '../components/SectionTrack.astro';
 import AnimatedHeading from '../components/AnimatedHeading.astro';
 import ServiceList from '../components/ServiceList.astro';
@@ -51,12 +50,9 @@ import { SITE, PRICING } from '../consts';
   <!-- Process -->
   <section class="section section-reveal" id="process">
     <div class="container">
-      <div class="section__intro section__intro--flip">
-        <div class="section__head">
-          <p class="eyebrow">How we work</p>
-          <AnimatedHeading text="What working with us looks like" />
-        </div>
-        <SketchToScreen />
+      <div class="section__head">
+        <p class="eyebrow">How we work</p>
+        <AnimatedHeading text="What working with us looks like" />
       </div>
       <ProcessTimeline />
     </div>
