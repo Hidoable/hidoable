@@ -913,6 +913,32 @@ test.describe('work section', () => {
     expect(visual.x + visual.width).toBeLessThanOrEqual(375);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
+
+  test('puts the quote under the screenshot on desktop and after the story on a phone', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const study = page.locator('#work .study').filter({ has: page.locator('.study__quote') }).first();
+    const boxes = async () => ({
+      visual: (await study.locator('.study__visual').boundingBox())!,
+      body: (await study.locator('.study__body').boundingBox())!,
+      quote: (await study.locator('.study__quote').boundingBox())!,
+    });
+
+    for (const width of [1280, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      const { visual, body, quote } = await boxes();
+      const gap = quote.y - (visual.y + visual.height);
+      expect(gap, `gap above the quote at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(gap, `gap above the quote at ${width}px`).toBeLessThan(60);
+      expect(quote.x + quote.width).toBeLessThanOrEqual(body.x);
+    }
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    const { body, quote } = await boxes();
+    expect(body.y + body.height).toBeLessThanOrEqual(quote.y);
+    expect(quote.x + quote.width).toBeLessThanOrEqual(375);
+  });
 });
 
 test.describe('services section', () => {
