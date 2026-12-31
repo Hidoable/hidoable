@@ -813,6 +813,9 @@ test.describe('work section', () => {
       // Only words with a name on them are marked up as a quote; a stand-in isn't.
       await expect(study.locator('blockquote')).toHaveCount(project.quote?.by ? 1 : 0);
       if (project.quote) await expect(study.getByText(project.quote.text)).toBeVisible();
+      if (project.quote?.by) {
+        await expect(study.locator('figcaption')).toHaveText(project.quote.by);
+      }
 
       const link = study.getByRole('link', { name: project.link.label });
       await expect(link).toHaveAttribute('href', project.link.href);
