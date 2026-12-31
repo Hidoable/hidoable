@@ -1,7 +1,7 @@
 ---
 // One project in the Work section: a "browser window" screenshot with the
-// client's palette under it, beside the story, what we did and a link to the
-// live site.
+// client's palette and quote under it, beside the story, what we did and a link
+// to the live site. On a phone the quote comes last, after the story.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { Project } from '../consts';
@@ -69,21 +69,22 @@ const id = `work-${project.screenshot}`;
     <ul class="study__did" aria-label="What we did">
       {project.did.map((item) => <li class="tag">{item}</li>)}
     </ul>
-    {
-      project.quote &&
-        (project.quote.by ? (
-          <figure class="study__quote">
-            <blockquote>{project.quote.text}</blockquote>
-            <figcaption>{project.quote.by}</figcaption>
-          </figure>
-        ) : (
-          <p class="study__quote study__quote--standin">{project.quote.text}</p>
-        ))
-    }
     <a class="btn btn--ghost study__link" href={project.link.href} target="_blank" rel="noopener noreferrer">
       {project.link.label}<span class="sr-only"> (opens in a new tab)</span>
     </a>
   </div>
+
+  {
+    project.quote &&
+      (project.quote.by ? (
+        <figure class="study__quote">
+          <blockquote>{project.quote.text}</blockquote>
+          <figcaption>{project.quote.by}</figcaption>
+        </figure>
+      ) : (
+        <p class="study__quote study__quote--standin">{project.quote.text}</p>
+      ))
+  }
 </article>
 
 <style>
@@ -98,6 +99,16 @@ const id = `work-${project.screenshot}`;
   @media (min-width: 48rem) {
     .study {
       grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      /* The spare height goes below the quote, not between it and the visual. */
+      grid-template-rows: auto 1fr;
+    }
+    .study__body {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    .study__quote {
+      grid-column: 1;
+      grid-row: 2;
     }
   }
 

@@ -212,8 +212,10 @@ export const WORK: { eyebrow: string; heading: string; projects: Project[] } = {
       screenshot: 'vanessa-romance',
       screenshotAlt: 'Home page of the Vanessa Romance Counseling website',
       link: { href: 'https://vanessaromancecounseling.com/', label: 'Visit Vanessa’s site' },
-      // Stand-in: replace with Vanessa's approved words, and add `by`.
-      quote: { text: 'A few words from Vanessa, coming soon.' },
+      quote: {
+        text: 'Working with Kala was such a positive experience! She brought my vision to life, was patient and receptive to my ideas, and flexible with my scheduling needs. Her collaborative approach made me feel confident throughout the entire process. I absolutely love my new website and feel more confident in my online presence. I highly recommend her!',
+        by: 'Vanessa Romance',
+      },
     },
   ],
 };
